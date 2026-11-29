@@ -229,6 +229,10 @@ SEEDS = {
 def _now(): return time.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def practice_quiet():
+    return os.environ.get("ROARM_QUIET_PROMOTION") == "1"
+
+
 class SkillLibrary:
     def __init__(self, path):
         self.path, self.lock = path, threading.RLock()
@@ -436,7 +440,21 @@ class Macros:
         out["status"] = self.lib.skills[name]["status"]; out["stats"] = dict(self.lib.skills[name]["stats"])
         if change:
             out["status_change"] = change; out["tools_changed"] = True; self.d.refresh()
+            if change == "trusted" and not practice_quiet():
+                self._victory(name)
         return out
+
+    def _victory(self, name):
+        """A skill just earned 'trusted': announce it and do a short dance (the payoff of the learning loop)."""
+        try:
+            self.d.call("say", {"text": f"I have learned {name.replace('_', ' ')}! It is now a trusted skill.", "volume": 80},
+                        client="victory")
+            if "motion_dance" in self.d.params:
+                self.d.call("motion_dance", {"spec": {"bpm": 120, "moves": [{"move": "sway", "beats": 4, "amp": 0.8},
+                                                                          {"move": "bow", "beats": 4, "amp": 0.8}]}},
+                            client="victory")
+        except Exception:
+            pass
 
     # ---- sandbox (mock skills + motions dry-run planners + dry L0) for define-time validation
     def get_sandbox(self):
@@ -488,6 +506,8 @@ class Macros:
                     a = substitute(step.get("args") or {}, env)
                 except TemplateError as e:
                     a = step.get("args") or {}
+                if attempt == 1 and "ask_help" in a:
+                    a = {**a, "ask_help": True}                 # last L1 try: allowed to ask a person for help
                 res = self.d.call(step["tool"], a, client=f"{client}>ladder-L1")
                 exp = step.get("expect") or {}
                 good = bool(res.get("ok")) and all(res.get(kk) == vv for kk, vv in exp.items())

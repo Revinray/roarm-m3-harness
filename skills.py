@@ -462,17 +462,18 @@ def listen(seconds=5):
 SAY_VOLUME = int(os.environ.get("ROARM_SAY_VOLUME", "40"))   # 0-100 speech volume (venue: soft); the JBL/system volume still applies
 
 @_wrap
-def say(text):
+def say(text, volume=None):
     """Speak `text` out loud through the laptop speaker (Windows text-to-speech). Keep it short (<= 200 chars):
-    narrate what you are doing or greet people."""
+    narrate what you are doing or greet people. Optional volume 0-100 (default soft)."""
     import subprocess
     t = str(text).replace("'", " ")[:200]
+    vol = SAY_VOLUME if volume is None else max(0, min(100, int(float(volume))))
     ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-          f"$s.Rate = 1; $s.Volume = {SAY_VOLUME}; $s.Speak('{t}')")
+          f"$s.Rate = 1; $s.Volume = {vol}; $s.Speak('{t}')")
     meta = None
     try:                                  # also render to captures/audio_log/ for the video soundtrack (best-effort)
         import audiolog
-        ps, meta = audiolog.speech_ps(t, SAY_VOLUME, "say")
+        ps, meta = audiolog.speech_ps(t, vol, "say")
     except Exception:
         pass
     r = subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], timeout=60, capture_output=True, text=True)
@@ -740,6 +741,8 @@ def place_cube(x=None, y=None, on=None):
     import cubepick
     return cubepick.place_cube(None if x is None else float(x), None if y is None else float(y), on=(str(on).upper() if on else None))
 
+HELP_VOLUME = int(os.environ.get("ROARM_HELP_VOLUME", "85"))   # asking for help must carry across a loud hall
+
 @_wrap
 def ask_for_help(request="Could someone help me?", wait_s=20):
     """Ask a nearby person for help OUT LOUD (e.g. 'Could someone stand cube B upright?'), wait `wait_s` seconds,
@@ -750,7 +753,7 @@ def ask_for_help(request="Could someone help me?", wait_s=20):
         before = {k: v["xy_mm"] for k, v in cubes.find_cubes()["cubes"].items()}
     except Exception:
         before = {}
-    say(str(request)[:200])
+    say(str(request)[:200], volume=HELP_VOLUME)
     time.sleep(max(3.0, min(60.0, float(wait_s))))
     try:
         after = {k: v["xy_mm"] for k, v in cubes.find_cubes()["cubes"].items()}

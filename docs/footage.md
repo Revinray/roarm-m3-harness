@@ -33,3 +33,5 @@ calibration frames).
 
 **Old draft (do not submit):** `captures/video/draft.mp4` (59.5 s, captions + clean audio) by `python3 tools/make_video.py`; edit SEGMENTS in that file to re-cut.
 
+
+**Submission cut:** `captures/video/pitch.mp4`, built by `tools/make_pitch.sh` (animated, voice-over, numbers from logs). Opening = `20261129_150906_gemini_rua`: Gemini 4 Carbon through RUA, 4 grip tries missed, no lift; stopped by our 13 min limit. The back camera had been moved before that run, so its calibration was stale (cameras 32 mm apart).

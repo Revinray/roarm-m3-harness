@@ -89,8 +89,8 @@ def s_end(t, d):
         if t > i * .75: text(im, s, W / 2, 250 + i * 95, 1.7, (FG, FG, OK)[i])
     if t > 2.4: text(im, "A self-teaching harness for LLM-driven robots, on Hebbian RUA", W / 2, 610, .85, DIM)
     return im
-SC = [("It reaches for a cube. And misses.", footage([Clip(L1, "cam3", CR3, 42, 2.5)], "A robot arm reaches for a cube..."), 5),
- ("Language models can improvise with robots. But every try is slow, and nothing is kept.", s_problem, 6.5),
+SC = [("We asked an L L M to pick up a cube. It missed.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 50, 7)], "Gemini driving the arm through Hebbian RUA (real run)"), 4.8),
+ ("Language models can improvise with robots. But every try is slow, and nothing is kept.", s_problem, 6),
  ("So, we built a loop. The model plans. The arm tries. Ordinary code measures what really happened, and keeps what works.", s_loop, 8.5),
  ("In a new room, it feels for the table itself.", footage([Clip(CAL, "cam3", CR3, 8, 4), Clip(CAL, "cam3", CR3, 40, 4)], "New room: it finds the table by touch"), 4),
  ("For a task it knows, it starts at the top. If that fails, it drops a level, looks again, and changes its grip.", s_ladder, 8),
@@ -101,7 +101,7 @@ SC = [("It reaches for a cube. And misses.", footage([Clip(L1, "cam3", CR3, 42, 
  (None, footage([Clip(D2, "cam3", (330, 0, 950, 534), 22, 1)], "(bloopers: it also dances)"), 1.6)]
 def tts(i, line):
     p = os.path.join(OUT, f"vo{i}.wav")
-    subprocess.run(["powershell.exe", "-NoProfile", "-Command", "Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;$s.SelectVoice('Microsoft Zira Desktop');$s.Rate=1;"
+    subprocess.run(["powershell.exe", "-NoProfile", "-Command", "Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;$s.SelectVoice('Microsoft Zira Desktop');$s.Rate=2;"
       f"$f=New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(48000,[System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen,[System.Speech.AudioFormat.AudioChannel]::Mono);$s.SetOutputToWaveFile('{p}',$f);$s.Speak('{line}');$s.Dispose()"], check=True)
     with wave.open(p) as w: return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
 vw = cv2.VideoWriter(os.path.join(OUT, "silent.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), FPS, (W, H)); track = []; T = 0

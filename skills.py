@@ -261,18 +261,15 @@ def look(camera="wrist"):
     if camera not in CAMERA_NAMES: return {"ok": False, "error": f"unknown camera '{camera}'", "cameras": CAMERA_DESC}
     idx = CAMERA_NAMES[camera]
     ok, f = False, None
-    for attempt in range(2):                         # one retry on a dropped frame
-        cap = cv2.VideoCapture(int(idx), cv2.CAP_DSHOW); cap.set(3, 1280); cap.set(4, 720)
-        for _ in range(8): ok, f = cap.read()
-        cap.release()
+    import camgrab
+    for attempt in range(2):                         # one retry on a dropped frame (camera hub if running)
+        f = camgrab.grab(idx); ok = f is not None
         if ok: break
     if not ok: return {"ok": False, "error": f"camera {camera} gave no frame after retry"}
     auto_lit = False
     if float(f.mean()) < DARK_MEAN and _LED["level"] < 128:          # room dark: flash the arm's LED for this frame
         R.send({"T": 114, "led": 50 if camera == "wrist" else 255}, wait=0.4)   # wrist: 50 avoids blow-out up close
-        cap = cv2.VideoCapture(int(idx), cv2.CAP_DSHOW); cap.set(3, 1280); cap.set(4, 720)
-        for _ in range(8): ok2, f2 = cap.read()
-        cap.release()
+        f2 = camgrab.grab(idx, settle=0.5); ok2 = f2 is not None
         R.send({"T": 114, "led": _LED["level"]}, wait=0.2)
         if ok2: f, auto_lit = f2, True
     stamp = time.strftime('%H%M%S')

@@ -136,15 +136,24 @@ def _tip_for_centre(cx, cy, off=None):
     return cx - (math.cos(b) * r - math.sin(b) * t), cy - (math.sin(b) * r + math.cos(b) * t)
 
 
-def _pick_once(letter="A"):
+def _diag_roll(cx, cy, yaw_deg, k):
+    """Wrist roll putting the jaw axis at 45 deg to the cube faces (corner grip). Jaw axis = b + pi/2 + k*roll (NOTES);
+    GRASP_ROLL (-1.5) gives a radial jaw axis."""
+    b = math.degrees(math.atan2(cy, cx))
+    d = ((yaw_deg + 45.0 - b) + 45.0) % 90.0 - 45.0           # needed change of jaw angle, folded to (-45, 45]
+    return max(R.ROLL_RANGE[0] + 0.1, min(R.ROLL_RANGE[1] - 0.1, GRASP_ROLL + math.radians(d) / k))
+
+
+def _pick_once(letter="A", k=None):
     loc = find(letter)
     if not loc.get("ok"):
         return loc
     cx, cy = loc["xy"]
     x, y = _tip_for_centre(cx, cy)
     tz = R.table_z(x, y)
+    roll = GRASP_ROLL if k is None else _diag_roll(cx, cy, loc.get("yaw_deg") or 0.0, k)
     R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
-    R.send({"T": 101, "joint": 5, "rad": GRASP_ROLL, "spd": 0, "acc": 10}, wait=0.8)
+    R.send({"T": 101, "joint": 5, "rad": round(roll, 3), "spd": 0, "acc": 10}, wait=0.8)
     S._open_to(R.g_for_width(OPEN_GRASP_MM))
     with S._final_descent():
         d = R.guarded_descent(x, y, tz + GRASP_TIP_UP_MM, 3.0, step=4.0, load_stop=110)
@@ -162,7 +171,7 @@ def _pick_once(letter="A"):
             "width_mm_est": g.get("width_mm_est"), "find": loc}
 
 
-RETRY_T = (0.0, -8.0, 8.0, -16.0)   # self-healing: tangential offsets to try in turn (re-finding the cube each time)
+RETRY_T = (8.0, 0.0)   # self-healing: tangential offsets to try in turn (re-finding the cube each time)
 
 
 def pick_cube(letter="A", tries=4):
@@ -170,19 +179,20 @@ def pick_cube(letter="A", tries=4):
     Remembers the offset that worked (logs/grasp_offset.json) and starts from it next time."""
     import json as _j
     p = os.path.join(HERE, "logs", "grasp_offset.json")
-    order = list(RETRY_T)
+    order = [(t, k) for t in RETRY_T for k in (1.0, -1.0)]
     try:
-        best = _j.load(open(p))["t"]; order = [best] + [t for t in order if t != best]
+        bb = _j.load(open(p)); best = (bb["t"], bb.get("k", 1.0)); order = [best] + [o for o in order if o != best]
     except Exception:
         pass
     global HELD_OFF_RT
     attempts = []
-    for t in order[:tries]:
+    for t, k in order[:tries]:
         HELD_OFF_RT = (HELD_OFF_RT[0], t)
-        r = _pick_once(letter)
-        attempts.append({"t": t, "lifted": r.get("lifted"), "holding": r.get("holding"), "cube_xy": r.get("cube_xy")})
+        r = _pick_once(letter, k)
+        attempts.append({"t": t, "k": k, "lifted": r.get("lifted"), "holding": r.get("holding"), "cube_xy": r.get("cube_xy"),
+                         "yaw": (r.get("find") or {}).get("yaw_deg")})
         if r.get("lifted"):
-            _j.dump({"t": t, "r": HELD_OFF_RT[0], "time": time.strftime("%H:%M:%S")}, open(p, "w"))
+            _j.dump({"t": t, "k": k, "r": HELD_OFF_RT[0], "time": time.strftime("%H:%M:%S")}, open(p, "w"))
             r["attempts"] = attempts
             return r
         if not r.get("ok", True) and "not visible" in str(r.get("error", "")):

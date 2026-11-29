@@ -154,12 +154,8 @@ def preferred_cams():
 
 
 def grab(idx, n=10):
-    cap = cv2.VideoCapture(idx, cv2.CAP_DSHOW); cap.set(3, 1280); cap.set(4, 720)
-    ok, f = False, None
-    for _ in range(n):
-        ok, f = cap.read()
-    cap.release()
-    return f if ok else None
+    import camgrab
+    return camgrab.grab(idx, n)
 
 
 TAG_H = os.path.join(HERE, "logs", "cube_tag_homography.json")

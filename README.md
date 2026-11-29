@@ -8,6 +8,13 @@ Under the skills is our own calibrated IK, plus safety checks on every intermedi
 contact. Next to the skills is a **self-healing pick loop**: after each failure it names the cause, changes one
 parameter and tries again.
 
+**Pitch: we turn an LLM's one-off improvisations into verified, repeatable robot skills.** Gemini acts only
+through tiered tools (L0 primitives, L1 skills, L2 tasks). Non-LLM code scores every outcome with cameras and
+sensors. Sequences that keep succeeding are promoted to trusted skills, and low-level parameters (grasp offset,
+wrist direction, table and camera calibration) tune themselves from the same scores. At the venue the arm set
+itself up in about 20 minutes with no tape measure. Read the pitch in [docs/pitch.md](docs/pitch.md) and the
+technical approach in [docs/approach.md](docs/approach.md).
+
 Built for the Hebbian Robotics × Google DeepMind (Gemini Robotics) hackathon, 29 Nov 2026. The full engineering log is in [NOTES.md](NOTES.md).
 
 ## What it has done (measured on the real arm)

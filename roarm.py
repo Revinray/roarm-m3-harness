@@ -433,16 +433,10 @@ def snap(path=None, cam=0):
             raise RuntimeError(f"no frame from {src}")
         cv2.imwrite(path, frame)
         return path
-    cap = cv2.VideoCapture(src, cv2.CAP_DSHOW)
-    if not cap.isOpened():
+    import camgrab
+    frame = camgrab.grab(src, 15)                     # camera hub if running, else direct (15 frames to settle exposure)
+    if frame is None:
         raise RuntimeError(f"camera {cam} not available")
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-    for _ in range(15):  # let auto-exposure settle
-        ok, frame = cap.read()
-    cap.release()
-    if not ok:
-        raise RuntimeError("failed to read frame")
     cv2.imwrite(path, frame)
     return path
 

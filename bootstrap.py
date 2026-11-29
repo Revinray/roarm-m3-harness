@@ -91,17 +91,10 @@ def R():
 
 
 def grab(idx, tries=2):
-    import cv2
+    import camgrab
     for _ in range(tries):
-        cap = cv2.VideoCapture(int(idx), cv2.CAP_DSHOW)
-        if not cap.isOpened():
-            continue
-        cap.set(3, 1280); cap.set(4, 720)
-        ok, f = False, None
-        for _ in range(8):
-            ok, f = cap.read()
-        cap.release()
-        if ok and f is not None:
+        f = camgrab.grab(idx)
+        if f is not None:
             return f
     return None
 

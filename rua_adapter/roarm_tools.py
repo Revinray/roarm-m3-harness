@@ -34,7 +34,7 @@ DEFAULT_URL = "http://127.0.0.1:8765"
 # Operator/teaching tools never offered to the model (plus anything server.py flags "operator": true).
 OPERATOR_TOOLS = frozenset({"save_pose", "teach_pose", "record_scene"})
 # pick/place run 50-80 s on the real arm; leave headroom for a slow re-aim.
-CALL_TIMEOUT_S = 180.0
+CALL_TIMEOUT_S = 600.0   # pick_cube with self-healing retries can take 3-4 min on the real arm
 LIST_TIMEOUT_S = 10.0
 
 

@@ -115,5 +115,6 @@ Operator-only tools (save_pose, teach_pose) are blocked over HTTP.
 | Venue setup (table probes, held-cube camera calibration) | ✅ 0.55 mm table, 0.86 mm cameras |
 | Cube finding (2 cameras fused) | ✅ cameras agree within ~8 mm |
 | Gemini 4 Carbon via the Hebbian RUA SDK | ✅ full task on the twin (mock); adapts on the real arm |
-| Cube pick on the real arm | ⚠️ 1 confirmed autonomous lift; repeatability limited by the crocodile jaw (wedges the cube out, dips when opened) |
+| Cube pick on the real arm | ⚠️ first autonomous picks working (6/6 first-try picks in one session); later misses when the cube's rotation changed, addressed with a yaw-aligned wrist roll whose direction is learned. Reliability improving via self-healing retries; the crocodile jaw (wedges the cube out, dips when opened) is the main limit |
+| Not learned yet | Control-rate motor control is fixed code; the skill library and parameters learn. lv3 learned policy is future work |
 | Next | Visual servo for grasping (jaw and cube in the same camera image), residual checks in every skill result |

@@ -1,0 +1,132 @@
+[
+ {
+  "i": 0,
+  "xyz": [
+   250.4,
+   0.4,
+   119.9
+  ],
+  "imgs": {
+   "2": "captures/mcal/p0_cam2.jpg",
+   "3": "captures/mcal/p0_cam3.jpg",
+   "4": "captures/mcal/p0_cam4.jpg"
+  }
+ },
+ {
+  "i": 1,
+  "xyz": [
+   200.0,
+   -121.1,
+   100.5
+  ],
+  "imgs": {
+   "2": "captures/mcal/p1_cam2.jpg",
+   "3": "captures/mcal/p1_cam3.jpg",
+   "4": "captures/mcal/p1_cam4.jpg"
+  }
+ },
+ {
+  "i": 2,
+  "xyz": [
+   199.7,
+   120.5,
+   100.1
+  ],
+  "imgs": {
+   "2": "captures/mcal/p2_cam2.jpg",
+   "3": "captures/mcal/p2_cam3.jpg",
+   "4": "captures/mcal/p2_cam4.jpg"
+  }
+ },
+ {
+  "i": 3,
+  "xyz": [
+   159.6,
+   -0.2,
+   198.5
+  ],
+  "imgs": {
+   "2": "captures/mcal/p3_cam2.jpg",
+   "3": "captures/mcal/p3_cam3.jpg",
+   "4": "captures/mcal/p3_cam4.jpg"
+  }
+ },
+ {
+  "i": 4,
+  "xyz": [
+   240.4,
+   -59.8,
+   220.7
+  ],
+  "imgs": {
+   "2": "captures/mcal/p4_cam2.jpg",
+   "3": "captures/mcal/p4_cam3.jpg",
+   "4": "captures/mcal/p4_cam4.jpg"
+  }
+ },
+ {
+  "i": 5,
+  "xyz": [
+   240.9,
+   60.0,
+   223.6
+  ],
+  "imgs": {
+   "2": "captures/mcal/p5_cam2.jpg",
+   "3": "captures/mcal/p5_cam3.jpg",
+   "4": "captures/mcal/p5_cam4.jpg"
+  }
+ },
+ {
+  "i": 8,
+  "xyz": [
+   251.4,
+   -100.5,
+   161.5
+  ],
+  "imgs": {
+   "2": "captures/mcal/p8_cam2.jpg",
+   "3": "captures/mcal/p8_cam3.jpg",
+   "4": "captures/mcal/p8_cam4.jpg"
+  }
+ },
+ {
+  "i": 9,
+  "xyz": [
+   251.5,
+   100.1,
+   161.5
+  ],
+  "imgs": {
+   "2": "captures/mcal/p9_cam2.jpg",
+   "3": "captures/mcal/p9_cam3.jpg",
+   "4": "captures/mcal/p9_cam4.jpg"
+  }
+ },
+ {
+  "i": 10,
+  "xyz": [
+   149.8,
+   -98.4,
+   251.7
+  ],
+  "imgs": {
+   "2": "captures/mcal/p10_cam2.jpg",
+   "3": "captures/mcal/p10_cam3.jpg",
+   "4": "captures/mcal/p10_cam4.jpg"
+  }
+ },
+ {
+  "i": 11,
+  "xyz": [
+   150.0,
+   99.9,
+   251.8
+  ],
+  "imgs": {
+   "2": "captures/mcal/p11_cam2.jpg",
+   "3": "captures/mcal/p11_cam3.jpg",
+   "4": "captures/mcal/p11_cam4.jpg"
+  }
+ }
+]

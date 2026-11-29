@@ -1,0 +1,360 @@
+{
+ "pick_spot": {
+  "xyz": [
+   260.1,
+   -27.2,
+   -97.1
+  ],
+  "joints": [
+   -0.1043,
+   0.5844,
+   1.8101,
+   0.6228,
+   -1.5723,
+   2.5986
+  ],
+  "a3": 3.097,
+  "desc": "teal mints box at tape mark",
+  "saved": "2026-11-28 21:06:25",
+  "taught": "hand",
+  "scene_ref": {
+   "timestamp": "2026-11-29 00:51:18",
+   "objects": [
+    "teal mints box"
+   ],
+   "cameras": {
+    "side": "/home/revin/roARM-M3/captures/skills/side_005113.jpg",
+    "back": "/home/revin/roARM-M3/captures/skills/back_005116.jpg",
+    "front": "/home/revin/roARM-M3/captures/skills/front_005118.jpg"
+   },
+   "per_object": {
+    "teal mints box": {
+     "side": {
+      "visible": true,
+      "image": "/home/revin/roARM-M3/captures/skills/side_005113.jpg",
+      "best_score": 0.468,
+      "score": 0.468,
+      "bbox": [
+       937.0,
+       561.6,
+       1133.6,
+       716.6
+      ],
+      "centroid_px": [
+       1037.8,
+       653.6
+      ],
+      "area": 21314,
+      "angle_deg": 0.0,
+      "rect_size_px": [
+       188.0,
+       153.0
+      ],
+      "aspect": 1.23,
+      "bottom_px": [
+       1035.3,
+       716.6
+      ],
+      "mask": "/home/revin/roARM-M3/captures/perception/side_005113_937_562_1134_717_mask.png",
+      "table_xy_mm": [
+       206.9,
+       -230.0
+      ]
+     },
+     "back": {
+      "visible": true,
+      "image": "/home/revin/roARM-M3/captures/skills/back_005116.jpg",
+      "best_score": 0.474,
+      "score": 0.474,
+      "bbox": [
+       961.1,
+       606.2,
+       1041.7,
+       717.3
+      ],
+      "centroid_px": [
+       1000.5,
+       667.0
+      ],
+      "area": 4963,
+      "angle_deg": -72.65,
+      "rect_size_px": [
+       117.22,
+       50.53
+      ],
+      "aspect": 2.32,
+      "bottom_px": [
+       1001.4,
+       717.3
+      ],
+      "mask": "/home/revin/roARM-M3/captures/perception/back_005116_961_606_1042_717_mask.png"
+     },
+     "front": {
+      "visible": true,
+      "image": "/home/revin/roARM-M3/captures/skills/front_005118.jpg",
+      "best_score": 0.76,
+      "score": 0.76,
+      "bbox": [
+       425.8,
+       372.2,
+       512.2,
+       563.5
+      ],
+      "centroid_px": [
+       471.0,
+       468.3
+      ],
+      "area": 9277,
+      "angle_deg": -80.35,
+      "rect_size_px": [
+       184.39,
+       52.67
+      ],
+      "aspect": 3.5,
+      "bottom_px": [
+       469.0,
+       563.5
+      ],
+      "mask": "/home/revin/roARM-M3/captures/perception/front_005118_426_372_512_564_mask.png",
+      "table_xy_mm": [
+       248.1,
+       -68.2
+      ]
+     }
+    }
+   },
+   "elapsed_s": 1.29,
+   "name": "ref_pick_spot_005118",
+   "saved": "\\\\wsl.localhost\\Ubuntu\\home\\revin\\roARM-M3\\logs\\scenes\\ref_pick_spot_005118.json"
+  }
+ },
+ "drop_spot": {
+  "xyz": [
+   215.6,
+   -202.7,
+   -95.0
+  ],
+  "joints": [
+   -0.7547,
+   0.6703,
+   1.6659,
+   0.6029,
+   -2.3685,
+   2.6032
+  ],
+  "a3": 3.019,
+  "desc": "drop area at second tape mark (also a valid grasp pose when a box stands there)",
+  "saved": "2026-11-28 21:07:29",
+  "taught": "hand"
+ },
+ "pick_now": {
+  "xyz": [
+   246.97287211359452,
+   -13.526584808851322,
+   -97.1
+  ],
+  "joints": [
+   -0.1043,
+   0.5844,
+   1.8101,
+   0.6228,
+   -1.5723,
+   2.5986
+  ],
+  "a3": 3.097,
+  "desc": "pick_spot + measured box shift -13.1,+13.7",
+  "saved": "2026-11-28 21:06:25",
+  "taught": "hand",
+  "internal": true
+ },
+ "drop_grasp": {
+  "xyz": [
+   215.6,
+   -202.7,
+   -92.0
+  ],
+  "joints": [
+   -0.7547,
+   0.6703,
+   1.6659,
+   0.6029,
+   -2.3685,
+   2.6032
+  ],
+  "a3": 3.019,
+  "desc": "grasp the box where drop_spot left it (drop_spot raised to mid-low box height)",
+  "saved": "2026-11-28 21:07:29",
+  "taught": "hand",
+  "internal": true
+ },
+ "box_auto": {
+  "xyz": [
+   221.5,
+   -72.6,
+   -102.5
+  ],
+  "joints": [
+   -0.3166,
+   0.5318,
+   2.1755,
+   0.2131,
+   -1.5087,
+   2.669
+  ],
+  "a3": 3.0,
+  "desc": "auto: teal mints box",
+  "saved": "2026-11-28 23:52:43",
+  "taught": "auto_pose",
+  "auto": {
+   "object_centre_mm": [
+    239.9,
+    -80.0
+   ],
+   "long_axis_deg": 68.0,
+   "narrow_mm": 23.7,
+   "depth_mm": 23.7,
+   "top_z": -78.6,
+   "table_z": -114.5,
+   "cam_spread_mm": null,
+   "per_camera": [
+    {
+     "camera": "front",
+     "score": 0.83,
+     "bottom_mm": [
+      238.8,
+      -68.2
+     ],
+     "away": [
+      0.091,
+      -0.996
+     ],
+     "rms_mm": 10,
+     "bbox": [
+      434,
+      456,
+      553,
+      563
+     ],
+     "foot_rect_mm": {
+      "size": [
+       23.7,
+       58.8
+      ],
+      "angle_deg": -22.0
+     },
+     "img_rect": {
+      "center_px": [
+       494.18,
+       511.06
+      ],
+      "size_px": [
+       105.33,
+       103.0
+      ],
+      "angle_deg": -82.06
+     },
+     "centre_mm": [
+      239.9,
+      -80.0
+     ]
+    }
+   ],
+   "touch_signature": {
+    "lag_mm": -5.6,
+    "load_jump": 78,
+    "baseline": {
+     "S": -144,
+     "E": 23,
+     "T": 39
+    },
+    "rule": "or",
+    "steps": 25,
+    "by": "lag+load"
+   }
+  },
+  "scene_ref": {
+   "timestamp": "2026-11-28 23:52:51",
+   "objects": [
+    "teal mints box"
+   ],
+   "cameras": {
+    "side": "/home/revin/roARM-M3/captures/skills/side_235246.jpg",
+    "back": "/home/revin/roARM-M3/captures/skills/back_235248.jpg",
+    "front": "/home/revin/roARM-M3/captures/skills/front_235251.jpg"
+   },
+   "per_object": {
+    "teal mints box": {
+     "side": {
+      "visible": false,
+      "image": "/home/revin/roARM-M3/captures/skills/side_235246.jpg",
+      "best_score": 0.324
+     },
+     "back": {
+      "visible": true,
+      "image": "/home/revin/roARM-M3/captures/skills/back_235248.jpg",
+      "best_score": 0.821,
+      "score": 0.821,
+      "bbox": [
+       184.5,
+       649.6,
+       459.2,
+       717.1
+      ],
+      "centroid_px": [
+       295.6,
+       693.3
+      ],
+      "area": 13006,
+      "angle_deg": 0.0,
+      "rect_size_px": [
+       271.0,
+       67.0
+      ],
+      "aspect": 4.04,
+      "bottom_px": [
+       321.9,
+       717.1
+      ],
+      "mask": "/home/revin/roARM-M3/captures/perception/back_235248_184_650_459_717_mask.png"
+     },
+     "front": {
+      "visible": true,
+      "image": "/home/revin/roARM-M3/captures/skills/front_235251.jpg",
+      "best_score": 0.833,
+      "score": 0.833,
+      "bbox": [
+       436.4,
+       456.5,
+       552.1,
+       563.8
+      ],
+      "centroid_px": [
+       493.9,
+       510.6
+      ],
+      "area": 8822,
+      "angle_deg": -83.16,
+      "rect_size_px": [
+       104.49,
+       100.04
+      ],
+      "aspect": 1.04,
+      "bottom_px": [
+       494.2,
+       563.8
+      ],
+      "mask": "/home/revin/roARM-M3/captures/perception/front_235251_436_456_552_564_mask.png",
+      "table_xy_mm": [
+       238.5,
+       -67.1
+      ]
+     }
+    }
+   },
+   "elapsed_s": 0.92,
+   "name": "ref_box_auto_235251",
+   "saved": "\\\\wsl.localhost\\Ubuntu\\home\\revin\\roARM-M3\\logs\\scenes\\ref_box_auto_235251.json"
+  },
+  "internal": true
+ }
+}

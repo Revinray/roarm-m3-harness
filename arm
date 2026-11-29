@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# WSL wrapper: run roarm.py with Windows Python (COM port + webcam live on Windows).
+. "$(dirname "$(readlink -f "$0")")/winpy.sh"; PY="$ROARM_PY"
+exec "$PY" "$(wslpath -w "$(dirname "$(readlink -f "$0")")/roarm.py")" "$@"

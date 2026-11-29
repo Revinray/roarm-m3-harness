@@ -1,0 +1,90 @@
+{
+ "xyz": [
+  221.5,
+  -72.6,
+  -102.5
+ ],
+ "joints": [
+  -0.3166,
+  0.5318,
+  2.1755,
+  0.2131,
+  -1.5087,
+  2.669
+ ],
+ "a3": 3.0,
+ "desc": "auto: teal mints box",
+ "saved": "2026-11-28 23:52:43",
+ "taught": "auto_pose",
+ "auto": {
+  "object_centre_mm": [
+   239.9,
+   -80.0
+  ],
+  "long_axis_deg": 68.0,
+  "narrow_mm": 23.7,
+  "depth_mm": 23.7,
+  "top_z": -78.6,
+  "table_z": -114.5,
+  "cam_spread_mm": null,
+  "per_camera": [
+   {
+    "camera": "front",
+    "score": 0.83,
+    "bottom_mm": [
+     238.8,
+     -68.2
+    ],
+    "away": [
+     0.091,
+     -0.996
+    ],
+    "rms_mm": 10,
+    "bbox": [
+     434,
+     456,
+     553,
+     563
+    ],
+    "foot_rect_mm": {
+     "size": [
+      23.7,
+      58.8
+     ],
+     "angle_deg": -22.0
+    },
+    "img_rect": {
+     "center_px": [
+      494.18,
+      511.06
+     ],
+     "size_px": [
+      105.33,
+      103.0
+     ],
+     "angle_deg": -82.06
+    },
+    "centre_mm": [
+     239.9,
+     -80.0
+    ]
+   }
+  ],
+  "touch_signature": {
+   "lag_mm": -5.6,
+   "load_jump": 78,
+   "baseline": {
+    "S": -144,
+    "E": 23,
+    "T": 39
+   },
+   "rule": "or",
+   "steps": 25,
+   "by": "lag+load"
+  }
+ },
+ "record_scene": {
+  "ok": true,
+  "error": null
+ }
+}

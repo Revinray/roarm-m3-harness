@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# WSL wrapper for skills.py under Windows Python: ./skill <skill> [args]
+# Retries once on WSL<->Windows launch failures (UtilAcceptVsock) and always emits JSON.
+. "$(dirname "$(readlink -f "$0")")/winpy.sh"; PY="$ROARM_PY"
+SK="$(wslpath -w "$(dirname "$(readlink -f "$0")")/skills.py")"
+for i in 1 2; do
+  out="$("$PY" "$SK" "$@" 2>/tmp/skill_err.$$)"; rc=$?
+  if [ $rc -eq 0 ] && [ -n "$out" ]; then echo "$out"; rm -f /tmp/skill_err.$$; exit 0; fi
+  grep -q "UtilAcceptVsock" /tmp/skill_err.$$ || break
+  sleep 1
+done
+err="$(tr '\n' ' ' </tmp/skill_err.$$ | tail -c 300)"; rm -f /tmp/skill_err.$$
+[ -n "$out" ] && echo "$out" || printf '{"ok": false, "error": "launcher failed (rc=%s): %s"}\n' "$rc" "${err//\"/\'}"

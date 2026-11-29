@@ -1,0 +1,82 @@
+{
+ "wrist": 1,
+ "side": 2,
+ "back": 3,
+ "front": 4,
+ "_desc": {
+  "wrist": "on the gripper, looks along the tool; useful when the gripper points at the table",
+  "side": "fixed camera idx 2; sees table (0.5), laptop (0.52)",
+  "back": "fixed camera idx 3; sees table (0.68), person (0.51)",
+  "front": "fixed camera idx 4; sees robot arm (0.62), table (0.5), computer monitor (0.52)"
+ },
+ "_thumbs": {
+  "wrist": "setups/2026-11-28_224351/cams/idx1.jpg",
+  "side": "setups/2026-11-28_224351/cams/idx2.jpg",
+  "back": "setups/2026-11-28_224351/cams/idx3.jpg",
+  "front": "setups/2026-11-28_224351/cams/idx4.jpg"
+ },
+ "_info": {
+  "side": {
+   "idx": 2,
+   "sees": {
+    "table": 0.5,
+    "laptop": 0.51
+   },
+   "match_prev": [
+    [
+     1.0,
+     "side"
+    ],
+    [
+     0.11,
+     "back"
+    ]
+   ],
+   "same_view": true
+  },
+  "back": {
+   "idx": 3,
+   "sees": {
+    "table": 0.69
+   },
+   "match_prev": [
+    [
+     1.0,
+     "back"
+    ],
+    [
+     0.11,
+     "side"
+    ]
+   ],
+   "same_view": true
+  },
+  "front": {
+   "idx": 4,
+   "sees": {
+    "robot arm": 0.6,
+    "table": 0.48,
+    "computer monitor": 0.52
+   },
+   "match_prev": [
+    [
+     1.0,
+     "front"
+    ],
+    [
+     -0.02,
+     "back"
+    ]
+   ],
+   "same_view": true
+  }
+ },
+ "_roll_change": {
+  "1": 31.97,
+  "2": 4.07,
+  "3": 8.54,
+  "4": 11.59
+ },
+ "_setup": "2026-11-28_224351",
+ "_time": "2026-11-28 23:28:51"
+}

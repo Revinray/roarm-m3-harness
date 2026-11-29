@@ -1,0 +1,20 @@
+{
+ "wrist": 1,
+ "side": 2,
+ "back": 3,
+ "front": 4,
+ "_desc": {
+  "wrist": "on the gripper, looks along the tool; only useful when the gripper points at the table (e.g. camera_view pose)",
+  "side": "low wide view: arm base at left, mat and props centre-right, laptops behind (overexposes light props; colour detection unreliable here)",
+  "back": "behind/beside the arm looking up its column; sees props near the base in the foreground",
+  "front": "oblique view of the mat with the arm base at the right; best overall view of props"
+ },
+ "_thumbs": {
+  "wrist": "setups/2026-11-28_hand/cams/idx1.jpg",
+  "side": "setups/2026-11-28_hand/cams/idx2.jpg",
+  "back": "setups/2026-11-28_hand/cams/idx3.jpg",
+  "front": "setups/2026-11-28_hand/cams/idx4.jpg"
+ },
+ "_setup": "2026-11-28_hand",
+ "_note": "hand-built setup 2 (seeded by bootstrap)"
+}

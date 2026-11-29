@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# WSL wrapper: ./bootstrap all | connect | sensors | contact_test | cameras | table | cam_calib | survey | report | auto_pose OBJ NAME
+# Runs bootstrap.py under Windows Python (COM port + webcams). Starts the WSL GPU perception server if it is down.
+DIR="$(dirname "$(readlink -f "$0")")"
+source "$DIR/winpy.sh"
+if ! curl -s -m 3 http://127.0.0.1:8770/health | grep -q '"ok": *true'; then
+  echo "[bootstrap] starting perception server (GPU)..."
+  (cd "$DIR" && nohup perception/.venv/bin/python perception/server.py >> logs/perception_server.log 2>&1 &)
+  for i in $(seq 1 60); do sleep 2; curl -s -m 2 http://127.0.0.1:8770/health | grep -q '"ok": *true' && break; done
+fi
+exec "$ROARM_PY" -u "$(wslpath -w "$DIR/bootstrap.py")" "$@"

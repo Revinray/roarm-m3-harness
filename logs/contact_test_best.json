@@ -1,0 +1,19 @@
+{
+ "best": {
+  "step": 2.0,
+  "rule": "or",
+  "lag_th": 6.0,
+  "load_th": 100,
+  "hits": 1,
+  "detected": "3/3",
+  "z_mean": -116.9,
+  "z_std": 0.0,
+  "overtravel_mm": -4.0,
+  "press_load": 102,
+  "secs": 20.7,
+  "vs_plane_mm": -0.0,
+  "early": 0,
+  "score": 3.08
+ },
+ "from": "2026-11-28_224351"
+}

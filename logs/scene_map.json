@@ -1,0 +1,106 @@
+{
+ "timestamp": "2026-11-28 21:28:37",
+ "image": "captures/cams/mat_cam4.jpg",
+ "camera": "4",
+ "frame": "arm base at origin, x forward, y left (mm); table-plane homography, rough (~10 px fit, extrapolated outside x 118-209 mm); contact = bottom-centre of each bbox",
+ "objects": [
+  {
+   "label": "teal mints box",
+   "score": 0.841,
+   "bbox_px": [
+    393.9,
+    365.9,
+    507.7,
+    560.7
+   ],
+   "contact_mm": [
+    255.7,
+    -75.8
+   ],
+   "bottom_edge_mm": [
+    [
+     276.5,
+     -76.4
+    ],
+    [
+     234.0,
+     -75.1
+    ]
+   ]
+  },
+  {
+   "label": "webcam on tripod",
+   "score": 0.335,
+   "bbox_px": [
+    711.8,
+    358.4,
+    804.5,
+    407.1
+   ],
+   "contact_mm": null,
+   "bottom_edge_mm": [
+    null,
+    null
+   ],
+   "note": "contact point off the table plane (raised, far or above horizon); not mapped"
+  },
+  {
+   "label": "laptop",
+   "score": 0.328,
+   "bbox_px": [
+    1.1,
+    341.4,
+    300.2,
+    472.7
+   ],
+   "contact_mm": [
+    489.7,
+    -464.5
+   ],
+   "bottom_edge_mm": [
+    [
+     550.0,
+     -429.0
+    ],
+    [
+     414.7,
+     -508.5
+    ]
+   ],
+   "far": true
+  },
+  {
+   "label": "laptop",
+   "score": 0.263,
+   "bbox_px": [
+    386.9,
+    0.1,
+    898.6,
+    288.6
+   ],
+   "contact_mm": null,
+   "bottom_edge_mm": [
+    null,
+    null
+   ],
+   "note": "contact point off the table plane (raised, far or above horizon); not mapped"
+  },
+  {
+   "label": "cable",
+   "score": 0.257,
+   "bbox_px": [
+    1175.9,
+    0.5,
+    1253.9,
+    140.9
+   ],
+   "contact_mm": null,
+   "bottom_edge_mm": [
+    null,
+    null
+   ],
+   "note": "contact point off the table plane (raised, far or above horizon); not mapped"
+  }
+ ],
+ "png": "/home/revin/roARM-M3/captures/scene_map.png"
+}

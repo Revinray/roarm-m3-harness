@@ -1,0 +1,112 @@
+{
+ "poses": {
+  "home": {
+   "tB": {
+    "mean": 39,
+    "std": 0.0,
+    "range": 0
+   },
+   "tS": {
+    "mean": -4,
+    "std": 0.0,
+    "range": 0
+   },
+   "tE": {
+    "mean": 115,
+    "std": 0.0,
+    "range": 0
+   },
+   "tT": {
+    "mean": 59,
+    "std": 0.0,
+    "range": 0
+   },
+   "tR": {
+    "mean": 32,
+    "std": 0.0,
+    "range": 0
+   },
+   "tG": {
+    "mean": -52,
+    "std": 0.0,
+    "range": 0
+   },
+   "x": {
+    "mean": 356.8,
+    "std": 0.0,
+    "range": 0.0
+   },
+   "y": {
+    "mean": -3.3,
+    "std": 0.0,
+    "range": 0.0
+   },
+   "z": {
+    "mean": 187.1,
+    "std": 0.0,
+    "range": 0.0
+   }
+  },
+  "down_r200_z60": {
+   "tB": {
+    "mean": 39,
+    "std": 0.0,
+    "range": 0
+   },
+   "tS": {
+    "mean": -120,
+    "std": 0.0,
+    "range": 0
+   },
+   "tE": {
+    "mean": 27,
+    "std": 0.0,
+    "range": 0
+   },
+   "tT": {
+    "mean": -19,
+    "std": 0.0,
+    "range": 0
+   },
+   "tR": {
+    "mean": 32,
+    "std": 0.0,
+    "range": 0
+   },
+   "tG": {
+    "mean": -52,
+    "std": 0.0,
+    "range": 0
+   },
+   "x": {
+    "mean": 198.9,
+    "std": 0.0,
+    "range": 0.0
+   },
+   "y": {
+    "mean": 0,
+    "std": 0.0,
+    "range": 0
+   },
+   "z": {
+    "mean": 59.6,
+    "std": 0.0,
+    "range": 0.0
+   }
+  }
+ },
+ "clear_air": {
+  "lag_max": -2.0,
+  "jump_max": 4
+ },
+ "thresholds": {
+  "lag_mm": 4.0,
+  "load_jump": 60.0,
+  "rule": "lag = max(4, clear-air max lag + 2.5); load = clamp(2*clear-air jump + 6*idle std + 30, 60, 200)"
+ },
+ "home": {
+  "x": 346.7,
+  "y": 0,
+  "z": 203.0
+ }
+}

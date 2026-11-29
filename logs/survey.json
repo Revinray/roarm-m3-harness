@@ -1,0 +1,452 @@
+{
+ "time": "2026-11-28 23:51:07",
+ "items": [
+  {
+   "label": "laptop",
+   "score": 0.52,
+   "camera": "side",
+   "bbox_px": [
+    545,
+    239,
+    966,
+    511
+   ],
+   "table_xy_mm": [
+    335.7,
+    93.5
+   ],
+   "radius_mm": 348
+  },
+  {
+   "label": "laptop",
+   "score": 0.41,
+   "camera": "side",
+   "bbox_px": [
+    406,
+    237,
+    707,
+    481
+   ],
+   "table_xy_mm": null,
+   "note": "off the table plane / far"
+  },
+  {
+   "label": "computer monitor",
+   "score": 0.44,
+   "camera": "side",
+   "bbox_px": [
+    587,
+    236,
+    707,
+    466
+   ],
+   "table_xy_mm": null,
+   "note": "off the table plane / far"
+  },
+  {
+   "label": "computer monitor",
+   "score": 0.36,
+   "camera": "side",
+   "bbox_px": [
+    749,
+    238,
+    967,
+    503
+   ],
+   "table_xy_mm": [
+    345.6,
+    40.9
+   ],
+   "radius_mm": 348
+  },
+  {
+   "label": "cable",
+   "score": 0.36,
+   "camera": "side",
+   "bbox_px": [
+    202,
+    0,
+    376,
+    296
+   ],
+   "table_xy_mm": [
+    133.1,
+    -469.1
+   ],
+   "radius_mm": 488
+  },
+  {
+   "label": "bottle",
+   "score": 0.64,
+   "camera": "side",
+   "bbox_px": [
+    459,
+    142,
+    483,
+    221
+   ],
+   "table_xy_mm": [
+    89.4,
+    -493.2
+   ],
+   "radius_mm": 501
+  },
+  {
+   "label": "laptop",
+   "score": 0.39,
+   "camera": "back",
+   "bbox_px": [
+    0,
+    585,
+    1099,
+    718
+   ]
+  },
+  {
+   "label": "person",
+   "score": 0.49,
+   "camera": "back",
+   "bbox_px": [
+    324,
+    515,
+    659,
+    663
+   ]
+  },
+  {
+   "label": "cable",
+   "score": 0.61,
+   "camera": "back",
+   "bbox_px": [
+    667,
+    1,
+    949,
+    704
+   ]
+  },
+  {
+   "label": "box",
+   "score": 0.5,
+   "camera": "back",
+   "bbox_px": [
+    186,
+    652,
+    453,
+    719
+   ]
+  },
+  {
+   "label": "bottle",
+   "score": 0.48,
+   "camera": "back",
+   "bbox_px": [
+    186,
+    652,
+    454,
+    719
+   ]
+  },
+  {
+   "label": "laptop",
+   "score": 0.39,
+   "camera": "front",
+   "bbox_px": [
+    387,
+    0,
+    898,
+    289
+   ],
+   "table_xy_mm": null,
+   "note": "off the table plane / far"
+  },
+  {
+   "label": "computer monitor",
+   "score": 0.51,
+   "camera": "front",
+   "bbox_px": [
+    384,
+    0,
+    899,
+    292
+   ],
+   "table_xy_mm": null,
+   "note": "off the table plane / far"
+  },
+  {
+   "label": "keyboard",
+   "score": 0.37,
+   "camera": "front",
+   "bbox_px": [
+    2,
+    466,
+    1135,
+    718
+   ],
+   "table_xy_mm": [
+    204.3,
+    145.2
+   ],
+   "radius_mm": 251
+  },
+  {
+   "label": "cable",
+   "score": 0.38,
+   "camera": "front",
+   "bbox_px": [
+    1022,
+    1,
+    1279,
+    703
+   ],
+   "table_xy_mm": [
+    55.6,
+    172.8
+   ],
+   "radius_mm": 182
+  },
+  {
+   "label": "box",
+   "score": 0.45,
+   "camera": "front",
+   "bbox_px": [
+    437,
+    459,
+    552,
+    562
+   ],
+   "table_xy_mm": [
+    238.9,
+    -72.0
+   ],
+   "radius_mm": 250
+  },
+  {
+   "label": "bottle",
+   "score": 0.47,
+   "camera": "front",
+   "bbox_px": [
+    436,
+    459,
+    552,
+    562
+   ],
+   "table_xy_mm": [
+    238.9,
+    -71.4
+   ],
+   "radius_mm": 249
+  },
+  {
+   "label": "box",
+   "score": 0.4,
+   "camera": "wrist",
+   "base_angle": -0.8,
+   "rough_xy_mm": [
+    156,
+    -161
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "bottle",
+   "score": 0.69,
+   "camera": "wrist",
+   "base_angle": -0.8,
+   "rough_xy_mm": [
+    156,
+    -161
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "bottle",
+   "score": 0.48,
+   "camera": "wrist",
+   "base_angle": -0.4,
+   "rough_xy_mm": [
+    206,
+    -87
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "bottle",
+   "score": 0.6,
+   "camera": "wrist",
+   "base_angle": 0.0,
+   "rough_xy_mm": [
+    224,
+    0
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "laptop",
+   "score": 0.44,
+   "camera": "wrist",
+   "base_angle": 0.4,
+   "rough_xy_mm": [
+    206,
+    87
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "keyboard",
+   "score": 0.41,
+   "camera": "wrist",
+   "base_angle": 0.4,
+   "rough_xy_mm": [
+    206,
+    87
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "laptop",
+   "score": 0.48,
+   "camera": "wrist",
+   "base_angle": 0.8,
+   "rough_xy_mm": [
+    156,
+    161
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "keyboard",
+   "score": 0.47,
+   "camera": "wrist",
+   "base_angle": 0.8,
+   "rough_xy_mm": [
+    156,
+    161
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "keyboard",
+   "score": 0.45,
+   "camera": "wrist",
+   "base_angle": 0.8,
+   "rough_xy_mm": [
+    156,
+    161
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "cable",
+   "score": 0.35,
+   "camera": "wrist",
+   "base_angle": 0.8,
+   "rough_xy_mm": [
+    156,
+    161
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "box",
+   "score": 0.35,
+   "camera": "wrist",
+   "base_angle": 0.8,
+   "rough_xy_mm": [
+    156,
+    161
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "phone",
+   "score": 0.46,
+   "camera": "wrist",
+   "base_angle": 0.8,
+   "rough_xy_mm": [
+    156,
+    161
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "keyboard",
+   "score": 0.38,
+   "camera": "wrist",
+   "base_angle": 1.2,
+   "rough_xy_mm": [
+    81,
+    209
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "person",
+   "score": 0.45,
+   "camera": "wrist",
+   "base_angle": 1.2,
+   "rough_xy_mm": [
+    81,
+    209
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "cable",
+   "score": 0.42,
+   "camera": "wrist",
+   "base_angle": 1.2,
+   "rough_xy_mm": [
+    81,
+    209
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "box",
+   "score": 0.38,
+   "camera": "wrist",
+   "base_angle": 1.2,
+   "rough_xy_mm": [
+    81,
+    209
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "bottle",
+   "score": 0.42,
+   "camera": "wrist",
+   "base_angle": 1.2,
+   "rough_xy_mm": [
+    81,
+    209
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  },
+  {
+   "label": "bottle",
+   "score": 0.36,
+   "camera": "wrist",
+   "base_angle": 1.2,
+   "rough_xy_mm": [
+    81,
+    209
+   ],
+   "note": "wrist bearing only: object is roughly along this base angle, \u00b180 mm"
+  }
+ ],
+ "warnings": [
+  "bottle (0.47) at ~(239,-71) mm via front: inside reach (r<380) - consider a keep-out (./arm teach <name>)",
+  "bottle (0.6) at ~(224,0) mm via wrist (bearing only, \u00b180 mm): inside reach (r<380) - consider a keep-out (./arm teach <name>)",
+  "bottle (0.69) at ~(156,-161) mm via wrist (bearing only, \u00b180 mm): inside reach (r<380) - consider a keep-out (./arm teach <name>)",
+  "box (0.45) at ~(239,-72) mm via front: inside reach (r<380) - consider a keep-out (./arm teach <name>)",
+  "laptop (0.52) at ~(336,94) mm via side: inside reach (r<380) - consider a keep-out (./arm teach <name>)",
+  "person visible in back - keep clear during motion"
+ ],
+ "note": "report only - no keep-out planes were added",
+ "home": {
+  "x": 346.7,
+  "y": 6.9,
+  "z": 207.2
+ }
+}

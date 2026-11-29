@@ -9,4 +9,11 @@ for k in range(int(secs / beat)):
     else:
         n = int(0.12 * sr); tt = np.arange(n) / sr; c = np.sin(2 * np.pi * (120 * np.exp(-tt * 25)) * tt) * np.exp(-tt * 18)
     y[i:i + n] += c[:len(y[i:i + n])]
-sd.play((y / np.abs(y).max() * 0.95).astype(np.float32), sr, blocking=True)
+y = (y / np.abs(y).max() * 0.95).astype(np.float32)
+try:                                      # log the exact audio for the video soundtrack (tools/mux_audio.py)
+    import os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import audiolog
+    absp, rel = audiolog.new_wav("music"); audiolog.write_wav(absp, y, sr)
+    audiolog.log_event(t=time.time(), kind="music", bpm=bpm, secs=secs, style=kind, wav=rel)
+except Exception:
+    pass
+sd.play(y, sr, blocking=True)

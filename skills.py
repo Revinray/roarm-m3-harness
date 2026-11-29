@@ -469,7 +469,18 @@ def say(text):
     t = str(text).replace("'", " ")[:200]
     ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
           f"$s.Rate = 1; $s.Volume = {SAY_VOLUME}; $s.Speak('{t}')")
-    subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], timeout=60, capture_output=True)
+    meta = None
+    try:                                  # also render to captures/audio_log/ for the video soundtrack (best-effort)
+        import audiolog
+        ps, meta = audiolog.speech_ps(t, SAY_VOLUME, "say")
+    except Exception:
+        pass
+    r = subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], timeout=60, capture_output=True, text=True)
+    try:
+        if meta:
+            audiolog.finish_speech(meta, r.stdout)
+    except Exception:
+        pass
     return {"said": t}
 
 DARK_MEAN = 55          # mean grey level below which a frame counts as "dark" (room lights off)

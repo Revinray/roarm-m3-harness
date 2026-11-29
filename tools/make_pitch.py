@@ -46,7 +46,7 @@ def s_problem(t, d):
     if t > d * .6: text(im, "Slow. And nothing is kept.", W / 2, 600, 1.3, BAD)
     return im
 def s_loop(t, d):
-    im = blank(); text(im, "So we wrapped it in a loop.", W / 2, 90, 1.2)
+    im = blank(); text(im, "This is our loop.", W / 2, 90, 1.2)
     P = [(330, 250, "LLM plans", ACC), (950, 250, "arm tries", FG), (950, 510, "code measures", OK), (330, 510, "keep what works", OK)]
     for i, (x, y, l, c) in enumerate(P):
         if t > .4 + i * .7: box(im, x - 150, y - 48, 300, 96, c, l)
@@ -89,16 +89,36 @@ def s_end(t, d):
         if t > i * .75: text(im, s, W / 2, 250 + i * 95, 1.7, (FG, FG, OK)[i])
     if t > 2.4: text(im, "A self-teaching harness for LLM-driven robots, on Hebbian RUA", W / 2, 610, .85, DIM)
     return im
-SC = [("We asked an L L M to pick up a cube. It missed.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 50, 7)], "Real run today: Gemini via Hebbian RUA, harness on"), 4.8),
- ("Language models can improvise with robots. But every try is slow, and nothing is kept.", s_problem, 6),
- ("So, we built a loop. The model plans. The arm tries. Ordinary code measures what really happened, and keeps what works.", s_loop, 8.5),
- ("In a new room, it feels for the table itself.", footage([Clip(CAL, "cam3", CR3, 8, 4), Clip(CAL, "cam3", CR3, 40, 4)], "New room: it finds the table by touch"), 4),
- ("For a task it knows, it starts at the top. If that fails, it drops a level, looks again, and changes its grip.", s_ladder, 8),
- ("Until it holds.", footage([Clip(L1, "cam3", CR3, 352, 5), Clip(L1, "cam2", CR2, 372.5, 2)], "Missed five times. Changed grip. Got it.", OK), 7),
- ("It remembers that grip. Seven and a half minutes became two.", s_time, 6),
- ("Five runs. Five lifts. But only two good placements, so the gate says: not yet.", s_score, 6.5),
- ("Improvise. Measure. Keep what works.", s_end, 4),
- (None, footage([Clip(D2, "cam3", (330, 0, 950, 534), 22, 1)], "(bloopers: it also dances)"), 1.6)]
+SK = os.path.join(HERE, "captures", "skills")
+def stills(groups, speed_tag=None):
+    ims = [(cv2.imread(os.path.join(SK, f"front_{n}.jpg")), who) for who, ns in groups for n in ns]
+    def fn(t, d):
+        u = t / d * len(ims); i = min(len(ims) - 1, int(u)); im, who = ims[i]; z = 1 + .05 * (u - i)
+        w, h = int(900 / z), int(506 / z); f = cv2.resize(im[180:180 + h, 220:220 + w], (W, H), interpolation=cv2.INTER_CUBIC)
+        cv2.rectangle(f, (24, 24), (470, 74), (0, 0, 0), -1); text(f, "photos from the real run", 247, 58, .8); return cap(f, who)
+    return fn
+def s_board(t, d):
+    im = blank(); text(im, "Every skill carries its score.", W / 2, 90, 1.2)
+    R = [("move box, LLM-driven (taught poses)", 2, 2), ("show and dance", 1, 1), ("lift cube (new room)", 5, 5), ("place cube within 3 cm", 2, 5)]
+    for i, (l, k, n) in enumerate(R):
+        if t < .3 + i * .55: continue
+        y = 185 + i * 92; text(im, l, 90, y, .85, FG, 2, False)
+        for j in range(n): cv2.circle(im, (760 + j * 70, y - 9), 25, OK if j < k else (70, 65, 62), -1, cv2.LINE_AA)
+        text(im, f"{k}/{n}", 1180, y, 1)
+    if t > d * .55: box(im, 290, 535, 700, 84, BAD, "GATE: 3+ full successes at 80% -> none trusted yet", True, .72)
+    text(im, "box: 3 later scripted picks failed.  cube: one session; today overall 5 of 10 logged picks lifted", W / 2, 678, .7, DIM); return im
+G = [("Claude moves the box (hand-taught poses)", ["221756", "221830", "221918", "222006", "222018"]), ("Gemini puts it back (hand-taught poses)", ["222614", "222652", "222745", "222841", "222915"])]
+SC = [("Last night, at home, two language models moved this box. Cameras confirmed both.", stills(G), 5.8),
+ ("Today, a new room. It missed.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 48, 10)], "Today: Gemini via Hebbian RUA. New room, new cube, harness on"), 3.8),
+ ("Language models improvise. But every try is slow, and nothing is kept.", s_problem, 5.2),
+ ("This is our loop. The model plans. The arm tries. Ordinary code measures what really happened, and keeps what works.", s_loop, 8.5),
+ ("In a new room, it feels for the table itself.", footage([Clip(CAL, "cam3", CR3, 8, 6), Clip(CAL, "cam3", CR3, 40, 6)], "New room: it finds the table by touch"), 3.6),
+ ("For a task it knows, it starts at the top. If that fails, it drops a level, looks again, and changes its grip.", s_ladder, 7.5),
+ ("Until it holds.", footage([Clip(L1, "cam3", CR3, 352, 7), Clip(L1, "cam2", CR2, 372.5, 2)], "Missed five times. Changed grip. Got it.", OK), 5.6),
+ ("It remembers that grip. Seven and a half minutes became two.", s_time, 5.6),
+ ("Every skill carries a score. Not enough proof? Not trusted yet.", s_board, 6.4),
+ ("Improvise. Measure. Keep what works.", s_end, 3.8),
+ (None, footage([Clip(D2, "cam3", (330, 0, 950, 534), 22, 1)], "(bloopers: it also dances)"), 1.5)]
 def tts(i, line):
     p = os.path.join(OUT, f"vo{i}.wav")
     subprocess.run(["powershell.exe", "-NoProfile", "-Command", "Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;$s.SelectVoice('Microsoft Zira Desktop');$s.Rate=2;"

@@ -5,16 +5,27 @@ import numpy as np, cv2
 os.environ["ROARM_NARRATE"] = "1"; os.environ["ROARM_ASK_HELP"] = "0"
 import roarm as R, cubes, cubepick as CP, skills as S, camgrab
 CAMS = {"front": 2, "back": 3}; GAP = 16.0; STEP = 7.0; GRIP_H = None
-def px(letter, n=9):
-    """{cam: cube centre px (bbox centre of its visible tags' corners)} median of n frames."""
+_P = cv2.aruco.DetectorParameters(); _P.adaptiveThreshWinSizeMin, _P.adaptiveThreshWinSizeMax, _P.adaptiveThreshWinSizeStep = 3, 45, 6
+_P.minMarkerPerimeterRate = .01; _P.polygonalApproxAccuracyRate = .06; _P.errorCorrectionRate = .8; _P.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
+_D = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50), _P); _CL = cv2.createCLAHE(3.0, (8, 8))
+def tags_in(f, letter):
+    """Tag corners of one cube: 2x zoom, raw + contrast-boosted + brightened (held cube: small, half hidden, dark background)."""
+    g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)[:560]; g = cv2.resize(g, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); out = {}
+    for im in (g, _CL.apply(g), cv2.convertScaleAbs(g, alpha=1.8, beta=25)):
+        cs, ids, _r = _D.detectMarkers(im)
+        for cc, t in zip(cs, ids.ravel() if ids is not None else []):
+            if int(t) // 6 == cubes.NAMES.index(letter) and int(t) < 18 and cv2.contourArea(cc) > 150: out[int(t)] = cc.reshape(4, 2) / 2
+    return out
+REF = {}
+def px(letter, n=4, lock=None):
+    """{cam: cube centre px}. Uses the mean of the tags' centres; `lock` keeps to one set of tags so the point does not jump."""
     out = {}
     for c, i in CAMS.items():
-        P = []
+        P = {}
         for _ in range(n):
-            f = camgrab.grab(i); cs, ids, _r = cubes._DET.detectMarkers(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY))
-            q = [cc.reshape(4, 2) for cc, t in zip(cs, ids.ravel() if ids is not None else []) if int(t) // 6 == cubes.NAMES.index(letter) and int(t) < 18]
-            if q: q = np.vstack(q); P.append((q.min(0) + q.max(0)) / 2)
-        if P: out[c] = np.median(P, axis=0)
+            for t, q in tags_in(camgrab.grab(i), letter).items(): P.setdefault(t, []).append(q.mean(0))
+        P = {t: np.median(v, axis=0) for t, v in P.items() if len(v) >= 1}
+        if P: out[c] = np.mean(list(P.values()), axis=0)
     return out
 def vec(top, base):
     cs = [c for c in CAMS if c in top and c in base]; return cs, np.concatenate([top[c] - base[c] for c in cs]) if cs else None

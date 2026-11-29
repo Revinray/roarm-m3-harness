@@ -1,0 +1,109 @@
+{
+ "best": {
+  "mode": "T102",
+  "hz": 20,
+  "acc": 60,
+  "samples_hz": 16.0,
+  "speed_rad_s": 1.27,
+  "speed_kept": 0.86,
+  "stall_pct": 0.0,
+  "jerk_ratio": 0.77,
+  "track_corr": 0.985,
+  "lag_ms": 250,
+  "score": 84.7
+ },
+ "all": [
+  {
+   "mode": "T101",
+   "hz": 10,
+   "acc": 60,
+   "samples_hz": 12.7,
+   "speed_rad_s": 1.22,
+   "speed_kept": 0.82,
+   "stall_pct": 0.0,
+   "jerk_ratio": 0.82,
+   "track_corr": 0.213,
+   "lag_ms": 750,
+   "score": 17.5
+  },
+  {
+   "mode": "T102",
+   "hz": 5,
+   "acc": 20,
+   "samples_hz": 16.0,
+   "speed_rad_s": 1.08,
+   "speed_kept": 0.73,
+   "stall_pct": 0.0,
+   "jerk_ratio": 0.61,
+   "track_corr": 0.837,
+   "lag_ms": 500,
+   "score": 61.1
+  },
+  {
+   "mode": "T102",
+   "hz": 10,
+   "acc": 20,
+   "samples_hz": 16.0,
+   "speed_rad_s": 1.08,
+   "speed_kept": 0.73,
+   "stall_pct": 0.0,
+   "jerk_ratio": 0.6,
+   "track_corr": 0.841,
+   "lag_ms": 450,
+   "score": 61.4
+  },
+  {
+   "mode": "T102",
+   "hz": 10,
+   "acc": 60,
+   "samples_hz": 16.0,
+   "speed_rad_s": 1.27,
+   "speed_kept": 0.85,
+   "stall_pct": 0.0,
+   "jerk_ratio": 0.78,
+   "track_corr": 0.985,
+   "lag_ms": 300,
+   "score": 83.7
+  },
+  {
+   "mode": "T102",
+   "hz": 20,
+   "acc": 60,
+   "samples_hz": 16.0,
+   "speed_rad_s": 1.27,
+   "speed_kept": 0.86,
+   "stall_pct": 0.0,
+   "jerk_ratio": 0.77,
+   "track_corr": 0.985,
+   "lag_ms": 250,
+   "score": 84.7
+  },
+  {
+   "mode": "T102",
+   "hz": 20,
+   "acc": 120,
+   "samples_hz": 16.0,
+   "speed_rad_s": 1.27,
+   "speed_kept": 0.85,
+   "stall_pct": 0.0,
+   "jerk_ratio": 0.77,
+   "track_corr": 0.985,
+   "lag_ms": 250,
+   "score": 83.7
+  },
+  {
+   "mode": "T102",
+   "hz": 20,
+   "acc": 0,
+   "samples_hz": 16.0,
+   "speed_rad_s": 1.27,
+   "speed_kept": 0.86,
+   "stall_pct": 0.0,
+   "jerk_ratio": 0.78,
+   "track_corr": 0.985,
+   "lag_ms": 250,
+   "score": 84.7
+  }
+ ],
+ "bpm": 112.0
+}

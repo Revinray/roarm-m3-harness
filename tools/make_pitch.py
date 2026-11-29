@@ -120,16 +120,38 @@ def s_trusted(t, d):
         o = f.copy(); w = int(520 * u); cv2.rectangle(o, (640 - w // 2, 60), (640 + w // 2, 160), OK, -1); f = cv2.addWeighted(o, .9, f, .1, 0)
         if u > .9: text(f, "TRUSTED  3/3", 640, 125, 1.5, (20, 20, 20), 3)
     return f
+DG = "20261129_DG"
+DG = sorted(d for d in os.listdir(REC) if d.endswith("dance_generalise"))[-1]
+import json
+BESTJ = json.load(open(os.path.join(HERE, "logs", "dance_best.json")))["all"]
+def s_dsearch(t, d):
+    im = blank(); text(im, "Next skill: dance, fast and smooth", W / 2, 80, 1.2); text(im, "motor sensors score speed, smoothness, tracking, stalls", W / 2, 130, .8, DIM)
+    b = max(x["score"] for x in BESTJ)
+    for i, x in enumerate(BESTJ):
+        u = ease((t - 1 - i * .6) / .6); y = 180 + i * 62; best = i == [z["score"] for z in BESTJ].index(b); won = best and t > d * .72
+        if u <= 0: continue
+        text(im, f"way {i + 1}", 120, y + 34, .8, FG); cv2.rectangle(im, (210, y), (210 + int(820 * x["score"] / 100 * u), y + 46), OK if won else (BAD if x["score"] < 50 else ACC), -1)
+        text(im, f"{x['score'] * u:.0f}", 265 + int(820 * x["score"] / 100 * u), y + 34, .9)
+        if won: text(im, "KEEP", 1190, y + 34, 1, OK)
+    return im
+def s_skills(t, d):
+    im = blank(); text(im, "One harness. What it can do so far:", W / 2, 110, 1.2)
+    for i, (a, b) in enumerate((("find_cameras", "learned by an LLM, trusted"), ("dance to music", "tuned itself, 3 new tempos"), ("pick a cube", "retries, remembers the grip"), ("find the table", "by touch"), ("listen and talk", "in a loud hall"))):
+        u = ease((t - .3 - i * .55) / .4)
+        if u > 0: y = 175 + i * 98; box(im, 170 - 60 * (1 - u), y, 400, 76, OK if i < 2 else ACC, a, True, .9); text(im, b, 610, y + 48, .85, FG, 2, False)
+    return im
+MUSIC = {}
 SC = [("A language model drives a robot arm. It misses.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 48, 10)], "Gemini drives the arm through Hebbian RUA. It misses."), 4.2),
  ("Language models improvise. But every try is slow, and nothing is kept.", s_problem, 5.2),
  ("So the idea is a loop. The model plans. The arm tries. Ordinary code measures what really happened, and keeps what works.", s_loop, 8.6),
  ("For example. We ask it to learn a new skill: point at each camera, and say hello. It picks the tools, and builds the steps.", s_ask, 8),
- ("It tries them on the real arm.", footage([Clip(LC, "cam3", FULL, 16, 10)], "Gemini tries each step first"), 4),
- ("Then it practises. Three runs. Code checks that every step completed.", s_practice, 6.4),
+ ("It tries them, then practises. Three runs. Code checks that every step completed.", s_practice, 6.4),
  ("Three passes, and it is promoted to a trusted skill. It even celebrates.", s_trusted, 6.4),
  ("Known skills start at the top. If one fails, it drops a level, looks again, and changes its grip.", s_ladder, 7.5),
  ("Until it holds.", footage([Clip(L1, "cam3", CR3, 352, 7), Clip(L1, "cam2", CR2, 372.5, 2)], "Missed five times. Changed grip. Got it.", OK), 5.4),
- ("First run: seven and a half minutes. Next run: two.", s_time, 5.4),
+ ("It tunes its own dance too. Motor sensors score seven ways to move, and it keeps the best.", s_dsearch, 7),
+ ("DANCE", footage([Clip(DG, "cam3", (330, 0, 950, 534), 80, 1)], "Heard 123 BPM in a loud hall. Dances at that tempo.", OK), 5.5),
+ ("Every skill, scored by measurement.", s_skills, 4.8),
  ("Improvise. Measure. Keep what works.", s_end, 4)]
 def tts(i, line):
     p = os.path.join(OUT, f"vo{i}.wav")
@@ -138,6 +160,13 @@ def tts(i, line):
     with wave.open(p) as w: return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
 vw = cv2.VideoWriter(os.path.join(OUT, "silent.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), FPS, (W, H)); track = []; T = 0
 for i, (line, fn, d) in enumerate(SC):
+    if line == "DANCE":
+        ev = [json.loads(l) for l in open(os.path.join(HERE, "captures", "audio_log", "events.jsonl"))]; mk = json.loads(open(os.path.join(REC, DG, "markers.jsonl")).readline())
+        t_clip = mk["t"] - mk["since_rec_s"] + 80; m = [e for e in ev if e["kind"] == "music" and e["t"] < t_clip][-1]
+        with wave.open(os.path.join(HERE, m["wav"])) as w: mus = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32).reshape(-1, w.getnchannels())[:, 0] / 32768; sr = w.getframerate()
+        k0 = int((t_clip - m["t"]) * sr); mus = mus[k0:k0 + int(d * sr)]; assert sr == SR and len(mus) > d * SR * .9, (sr, len(mus), k0, m["bpm"]); print("music", m["bpm"], "offset", round(t_clip - m["t"], 2)); n = round(d * FPS); seg = np.zeros(int(n / FPS * SR), np.float32); seg[:len(mus)] = mus[:len(seg)] * .6; track.append(seg)
+        for q in range(n): vw.write(fn(q / FPS, d))
+        print(f"{T:5.1f}  dance with real track"); T += n / FPS; continue
     a = tts(i, line) if line else np.zeros(0, np.float32); d = max(d, len(a) / SR + .45); n = round(d * FPS); seg = np.zeros(int(n / FPS * SR), np.float32)
     k = int(.2 * SR); seg[k:k + len(a)] = a[:len(seg) - k]; track.append(seg)
     for j in range(n): vw.write(fn(j / FPS, d))

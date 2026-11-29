@@ -1,82 +1,12 @@
 {
- "wrist": 1,
- "side": 2,
+ "wrist": 0,
  "back": 3,
- "front": 4,
+ "front": 2,
  "_desc": {
-  "wrist": "on the gripper, looks along the tool; only useful when the gripper points at the table",
-  "side": "low camera looking UP at the arm against the bookshelf: best for dance / gesture shots, not for the table",
-  "back": "high overview from behind-above: whole arm, the mat and props in one frame - best for checking what happened",
-  "front": "oblique view of the mat with the arm base at the right; CALIBRATED (locate/detect give table x,y from it)"
+  "wrist": "NOT MOUNTED at the venue (fell off) - idx 0 currently looks at the room; do not use for the table",
+  "back": "higher camera angled down at the table: cubes, box and the arm in one frame - best for checking what happened",
+  "front": "low camera across the table at the cubes with the arm base behind them; CALIBRATED (locate/find_cubes give table x,y from it)"
  },
- "_thumbs": {
-  "wrist": "setups/2026-11-28_224351/cams/idx1.jpg",
-  "side": "setups/2026-11-28_224351/cams/idx2.jpg",
-  "back": "setups/2026-11-28_224351/cams/idx3.jpg",
-  "front": "setups/2026-11-28_224351/cams/idx4.jpg"
- },
- "_info": {
-  "side": {
-   "idx": 2,
-   "sees": {
-    "table": 0.5,
-    "laptop": 0.51
-   },
-   "match_prev": [
-    [
-     1.0,
-     "side"
-    ],
-    [
-     0.11,
-     "back"
-    ]
-   ],
-   "same_view": true
-  },
-  "back": {
-   "idx": 3,
-   "sees": {
-    "table": 0.69
-   },
-   "match_prev": [
-    [
-     1.0,
-     "back"
-    ],
-    [
-     0.11,
-     "side"
-    ]
-   ],
-   "same_view": true
-  },
-  "front": {
-   "idx": 4,
-   "sees": {
-    "robot arm": 0.6,
-    "table": 0.48,
-    "computer monitor": 0.52
-   },
-   "match_prev": [
-    [
-     1.0,
-     "front"
-    ],
-    [
-     -0.02,
-     "back"
-    ]
-   ],
-   "same_view": true
-  }
- },
- "_roll_change": {
-  "1": 31.97,
-  "2": 4.07,
-  "3": 8.54,
-  "4": 11.59
- },
- "_setup": "2026-11-28_224351",
+ "_setup": "venue 2026-11-29",
  "_time": "2026-11-28 23:28:51"
 }

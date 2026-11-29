@@ -73,7 +73,7 @@ def find(letter="A", coarse=None, wrist=None):
     """Cube pose: calibrated front camera (ArUco tags), optionally refined by a wrist-camera look."""
     import wrist_calib as W
     if coarse is None:
-        cc = cubes.find_cubes(["front"])["cubes"].get(letter)
+        cc = cubes.find_cubes(cubes.preferred_cams())["cubes"].get(letter)
         if not cc:
             return {"ok": False, "error": f"cube {letter} not visible in the front camera"}
         coarse = cc["xy_mm"]
@@ -123,29 +123,35 @@ def _jaw_drop(w):
     th = math.asin(min(0.99, w / JAW_LEN_MM)); return JAW_LEN_MM * (1 - math.cos(th))
 
 
+HELD_OFF_RT = (10.0, 6.0)   # MEASURED at the venue (cube_wand + set-down test): held cube centre = tip + 10 mm radial, +6 mm tangential
+OPEN_GRASP_MM = 45.0        # moving jaw dips ~16 mm at this opening
+GRASP_TIP_UP_MM = 17.0      # tip height above the table at grasp (jaw tips ~1 mm above the table)
+
+
+def _tip_for_centre(cx, cy):
+    b = math.atan2(cy, cx); r, t = HELD_OFF_RT
+    return cx - (math.cos(b) * r - math.sin(b) * t), cy - (math.sin(b) * r + math.cos(b) * t)
+
+
 def pick_cube(letter="A"):
     loc = find(letter)
     if not loc.get("ok"):
         return loc
     cx, cy = loc["xy"]
-    u = np.array([cx, cy]) / math.hypot(cx, cy)
-    x, y = (np.array([cx, cy]) - (cubes.CUBE_MM / 2 + FIXED_CLEAR_MM) * u).tolist()
+    x, y = _tip_for_centre(cx, cy)
     tz = R.table_z(x, y)
-    z_grasp = tz + _jaw_drop(OPEN_GRASP_MM) + 1.5
-    _go_hover(x, y, tz + cubes.CUBE_MM, GRASP_ROLL)
+    R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
+    R.send({"T": 101, "joint": 5, "rad": GRASP_ROLL, "spd": 0, "acc": 10}, wait=0.8)
     S._open_to(R.g_for_width(OPEN_GRASP_MM))
     with S._final_descent():
-        d = R.guarded_descent(x, y, z_grasp, A3, step=4.0, load_stop=110)
+        d = R.guarded_descent(x, y, tz + GRASP_TIP_UP_MM, 3.0, step=4.0, load_stop=110)
     g = S.gripper("close")
     with R.grasp_mode():
-        try:
-            R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=A3, verbose=False)
-        except R.SafetyError:
-            R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
+        R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
     st = R.status()
-    seen = cubes.find_cubes(["front"])["cubes"].get(letter)
+    seen = cubes.find_cubes()["cubes"].get(letter)
     on_table = bool(seen and math.hypot(seen["xy_mm"][0] - cx, seen["xy_mm"][1] - cy) < 25)
-    holding = bool(g.get("holding")) and st["g"] < 3.10
+    holding = bool(g.get("holding")) and st["g"] < 3.05
     lifted = holding and not on_table
     HELD["cube"] = letter if lifted else None
     return {"ok": True, "cube": letter, "lifted": lifted, "holding": holding, "still_on_table": on_table,
@@ -178,7 +184,7 @@ def place_cube(x=None, y=None, on=None):
     with R.grasp_mode():
         R.move_xyz(x, y, tz + stack + cubes.CUBE_MM + HOVER_MM, a3=A3, verbose=False)
     HELD["cube"] = None
-    seen = cubes.find_cubes(["front"])["cubes"]
+    seen = cubes.find_cubes(cubes.preferred_cams())["cubes"]
     near = {k: c["xy_mm"] for k, c in seen.items() if math.hypot(c["xy_mm"][0] - tx_, c["xy_mm"][1] - ty_) < 30}
     return {"ok": True, "placed_at": [round(tx_, 1), round(ty_, 1)], "stacked_on": on, "cubes_seen_there": near}
 

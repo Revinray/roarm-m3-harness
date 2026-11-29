@@ -1,0 +1,744 @@
+{
+ "cameras": {
+  "back": {
+   "idx": 3,
+   "points": [
+    {
+     "xy": [
+      52.0,
+      -160.7
+     ],
+     "z": -123.0,
+     "raise": [
+      1165.5,
+      612.0
+     ],
+     "openclose": [
+      1202.7,
+      622.0
+     ],
+     "detector": null,
+     "joint": [
+      1096.3,
+      655.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      113.3,
+      -185.7
+     ],
+     "z": -119.3,
+     "raise": [
+      1004.9,
+      508.0
+     ],
+     "openclose": [
+      1049.6,
+      495.0
+     ],
+     "detector": null,
+     "joint": [
+      1041.0,
+      495.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      178.3,
+      -182.7
+     ],
+     "z": -115.4,
+     "raise": [
+      193.5,
+      672.0
+     ],
+     "openclose": null,
+     "detector": null,
+     "joint": [
+      212.6,
+      458.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      143.3,
+      -90.7
+     ],
+     "z": -120.1,
+     "raise": [
+      679.4,
+      346.0
+     ],
+     "openclose": [
+      745.9,
+      137.0
+     ],
+     "detector": null,
+     "joint": [
+      867.4,
+      279.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      205.0,
+      -72.6
+     ],
+     "z": -116.5,
+     "raise": [
+      1146.1,
+      258.0
+     ],
+     "openclose": [
+      1096.5,
+      256.0
+     ],
+     "detector": null,
+     "joint": [
+      1099.1,
+      256.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      168.3,
+      19.7
+     ],
+     "z": -118.3,
+     "raise": [
+      1143.3,
+      587.0
+     ],
+     "openclose": [
+      1231.3,
+      57.0
+     ],
+     "detector": null,
+     "joint": [
+      1134.6,
+      600.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      204.1,
+      72.3
+     ],
+     "z": -114.5,
+     "raise": null,
+     "openclose": [
+      1100.4,
+      572.0
+     ],
+     "detector": null,
+     "joint": null,
+     "consensus": null
+    },
+    {
+     "xy": [
+      215.3,
+      138.2
+     ],
+     "z": -111.6,
+     "raise": [
+      1249.6,
+      208.0
+     ],
+     "openclose": null,
+     "detector": null,
+     "joint": [
+      1083.9,
+      474.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      117.9,
+      120.4
+     ],
+     "z": -118.4,
+     "raise": null,
+     "openclose": null,
+     "detector": null,
+     "joint": null,
+     "consensus": null
+    },
+    {
+     "xy": [
+      113.8,
+      184.1
+     ],
+     "z": -115.8,
+     "raise": [
+      186.5,
+      14.0
+     ],
+     "openclose": null,
+     "detector": null,
+     "joint": [
+      839.8,
+      584.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      79.3,
+      240.0
+     ],
+     "z": -111.1,
+     "raise": [
+      675.3,
+      691.0
+     ],
+     "openclose": [
+      602.1,
+      625.0
+     ],
+     "detector": null,
+     "joint": [
+      604.3,
+      625.0
+     ],
+     "consensus": null
+    }
+   ],
+   "fits": {
+    "raise": {
+     "H_table_to_px": [
+      [
+       -7.331756497959823,
+       2.2661035878105134,
+       1162.3923459535379
+      ],
+      [
+       -1.3980928817005271,
+       0.5264441827270243,
+       211.11689835407736
+      ],
+      [
+       -0.006316683086575834,
+       0.002008596621551907,
+       1.0
+      ]
+     ],
+     "inliers": 4,
+     "n": 9,
+     "rms_px": 0.0,
+     "loo_mm": null,
+     "err_px": [
+      458.7,
+      0.0,
+      1021.0,
+      401.6,
+      0.0,
+      0.0,
+      0.0,
+      982.1,
+      658.5
+     ],
+     "rms_mm": 0.0,
+     "accepted": false
+    },
+    "openclose": {
+     "H_table_to_px": [
+      [
+       2.326140885283512,
+       0.6626969659654607,
+       263.7734631162077
+      ],
+      [
+       0.5206405891845133,
+       1.7087093874455905,
+       179.00384156356313
+      ],
+      [
+       -0.001597557783065039,
+       0.0005637323702131098,
+       1.0
+      ]
+     ],
+     "inliers": 4,
+     "n": 7,
+     "rms_px": 0.0,
+     "loo_mm": null,
+     "err_px": [
+      1116.6,
+      775.4,
+      0.0,
+      0.0,
+      479.9,
+      0.0,
+      0.0
+     ],
+     "rms_mm": 0.0,
+     "accepted": false
+    },
+    "joint": {
+     "H_table_to_px": [
+      [
+       -2.590358145320075,
+       -1.20925046679652,
+       951.7087330663533
+      ],
+      [
+       -2.214847573034693,
+       -0.47953584690462153,
+       642.3480814904475
+      ],
+      [
+       -0.003297159238931439,
+       -0.0005846431563573264,
+       1.0
+      ]
+     ],
+     "inliers": 4,
+     "n": 9,
+     "rms_px": 0.0,
+     "loo_mm": null,
+     "err_px": [
+      0.0,
+      225.4,
+      1172.2,
+      479.4,
+      455.5,
+      0.0,
+      0.0,
+      0.0,
+      162.4
+     ],
+     "rms_mm": 0.0,
+     "accepted": false
+    },
+    "detector": {
+     "accepted": false,
+     "n": 0
+    },
+    "consensus": {
+     "accepted": false,
+     "n": 0
+    }
+   },
+   "method_agreement_px_median": {
+    "raise-openclose": 74.1
+   }
+  },
+  "front": {
+   "idx": 2,
+   "points": [
+    {
+     "xy": [
+      52.0,
+      -160.7
+     ],
+     "z": -123.0,
+     "raise": [
+      780.9,
+      133.0
+     ],
+     "openclose": [
+      785.5,
+      132.0
+     ],
+     "detector": null,
+     "joint": [
+      785.5,
+      132.0
+     ],
+     "consensus": [
+      783.2,
+      132.5
+     ]
+    },
+    {
+     "xy": [
+      113.3,
+      -185.7
+     ],
+     "z": -119.3,
+     "raise": [
+      599.3,
+      170.0
+     ],
+     "openclose": [
+      448.1,
+      208.0
+     ],
+     "detector": null,
+     "joint": [
+      443.1,
+      213.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      178.3,
+      -182.7
+     ],
+     "z": -115.4,
+     "raise": [
+      742.1,
+      184.0
+     ],
+     "openclose": [
+      1016.4,
+      321.0
+     ],
+     "detector": null,
+     "joint": [
+      1010.5,
+      321.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      143.3,
+      -90.7
+     ],
+     "z": -120.1,
+     "raise": [
+      585.8,
+      239.0
+     ],
+     "openclose": [
+      952.2,
+      188.0
+     ],
+     "detector": null,
+     "joint": [
+      953.9,
+      189.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      205.0,
+      -72.6
+     ],
+     "z": -116.5,
+     "raise": [
+      1110.0,
+      97.0
+     ],
+     "openclose": [
+      1085.2,
+      98.0
+     ],
+     "detector": null,
+     "joint": [
+      1092.1,
+      98.0
+     ],
+     "consensus": [
+      1097.6,
+      97.5
+     ]
+    },
+    {
+     "xy": [
+      168.3,
+      19.7
+     ],
+     "z": -118.3,
+     "raise": [
+      1267.3,
+      307.0
+     ],
+     "openclose": [
+      687.1,
+      253.0
+     ],
+     "detector": null,
+     "joint": [
+      699.2,
+      250.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      204.1,
+      72.3
+     ],
+     "z": -114.5,
+     "raise": [
+      752.7,
+      215.0
+     ],
+     "openclose": [
+      665.6,
+      227.0
+     ],
+     "detector": null,
+     "joint": [
+      666.3,
+      221.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      215.3,
+      138.2
+     ],
+     "z": -111.6,
+     "raise": [
+      631.8,
+      173.0
+     ],
+     "openclose": [
+      740.8,
+      343.0
+     ],
+     "detector": null,
+     "joint": [
+      633.4,
+      173.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      117.9,
+      120.4
+     ],
+     "z": -118.4,
+     "raise": [
+      1255.0,
+      83.0
+     ],
+     "openclose": [
+      613.5,
+      170.0
+     ],
+     "detector": null,
+     "joint": [
+      635.9,
+      174.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      113.8,
+      184.1
+     ],
+     "z": -115.8,
+     "raise": [
+      1066.0,
+      123.0
+     ],
+     "openclose": [
+      739.3,
+      185.0
+     ],
+     "detector": null,
+     "joint": [
+      681.3,
+      180.0
+     ],
+     "consensus": null
+    },
+    {
+     "xy": [
+      79.3,
+      240.0
+     ],
+     "z": -111.1,
+     "raise": [
+      1055.4,
+      49.0
+     ],
+     "openclose": [
+      587.0,
+      72.0
+     ],
+     "detector": null,
+     "joint": [
+      103.6,
+      64.0
+     ],
+     "consensus": null
+    }
+   ],
+   "fits": {
+    "raise": {
+     "H_table_to_px": [
+      [
+       -4.405096062572316,
+       -0.7966791252887269,
+       804.0246278457113
+      ],
+      [
+       -0.6566214475380087,
+       -0.17733262958261717,
+       125.37692830528316
+      ],
+      [
+       -0.0055828496771425295,
+       -0.0011856471412387407,
+       1.0
+      ]
+     ],
+     "inliers": 4,
+     "n": 11,
+     "rms_px": 0.0,
+     "loo_mm": null,
+     "err_px": [
+      0.0,
+      173.5,
+      0.0,
+      227.5,
+      435.2,
+      0.0,
+      141.1,
+      89.2,
+      310.8,
+      0.0,
+      109.7
+     ],
+     "rms_mm": 0.0,
+     "accepted": false
+    },
+    "openclose": {
+     "H_table_to_px": [
+      [
+       -4.163534866533501,
+       0.16735648238340467,
+       776.1652574417539
+      ],
+      [
+       -0.6825840286631314,
+       0.10447961117837902,
+       141.81355914749565
+      ],
+      [
+       -0.005294679602944666,
+       0.00028888776669623773,
+       1.0
+      ]
+     ],
+     "inliers": 4,
+     "n": 11,
+     "rms_px": 0.0,
+     "loo_mm": null,
+     "err_px": [
+      0.0,
+      349.7,
+      0.0,
+      190.0,
+      247.8,
+      0.0,
+      537.1,
+      492.9,
+      130.9,
+      0.0,
+      190.9
+     ],
+     "rms_mm": 0.0,
+     "accepted": false
+    },
+    "joint": {
+     "H_table_to_px": [
+      [
+       -3.5722706905880885,
+       0.12122043387684664,
+       749.2363269350082
+      ],
+      [
+       -0.479545218515673,
+       0.10052240141829275,
+       132.50691821728944
+      ],
+      [
+       -0.004709161002389849,
+       0.00038938082362798633,
+       1.0
+      ]
+     ],
+     "inliers": 4,
+     "n": 11,
+     "rms_px": 0.0,
+     "loo_mm": null,
+     "err_px": [
+      0.0,
+      378.9,
+      0.0,
+      173.1,
+      4140.8,
+      0.0,
+      467.6,
+      1153.4,
+      61.2,
+      0.0,
+      592.6
+     ],
+     "rms_mm": 0.0,
+     "accepted": false
+    },
+    "detector": {
+     "accepted": false,
+     "n": 0
+    },
+    "consensus": {
+     "accepted": false,
+     "n": 2
+    }
+   },
+   "method_agreement_px_median": {
+    "raise-openclose": 306.6
+   }
+  }
+ },
+ "methods": {
+  "raise": {
+   "cameras": [],
+   "mean_rms_mm": null,
+   "mean_rms_px": null,
+   "score": null
+  },
+  "openclose": {
+   "cameras": [],
+   "mean_rms_mm": null,
+   "mean_rms_px": null,
+   "score": null
+  },
+  "joint": {
+   "cameras": [],
+   "mean_rms_mm": null,
+   "mean_rms_px": null,
+   "score": null
+  },
+  "detector": {
+   "cameras": [],
+   "mean_rms_mm": null,
+   "mean_rms_px": null,
+   "score": null
+  },
+  "consensus": {
+   "cameras": [],
+   "mean_rms_mm": null,
+   "mean_rms_px": null,
+   "score": null
+  }
+ },
+ "time": "2026-11-29 11:28:24",
+ "winner": null,
+ "score_rule": "mean rms_mm (accepted cams) + fused ref error (best depth mode) - 5 mm per accepted camera; lower wins",
+ "per_camera_method": {},
+ "homography_decisions": {
+  "back": "none (no accepted fit; previous entry belongs to a different view)",
+  "front": "none (no accepted fit; previous entry belongs to a different view)"
+ }
+}

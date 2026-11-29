@@ -31,8 +31,10 @@ def _cams():
         if name.startswith("_") or name == "wrist" or "not for the table" in cams.get("_desc", {}).get(name, ""):
             continue
         h, c = hom.get(str(idx)), c3.get(name)
-        if h and c:
-            out[name] = {"idx": idx, "Hi": np.linalg.inv(np.array(h["H_table_to_px"])), "C": np.array(c["C_mm"], float)}
+        if h:
+            # no 3D centre (e.g. a new overhead camera): C is estimated per image from the top-tag size (see detect_image)
+            out[name] = {"idx": idx, "Hi": np.linalg.inv(np.array(h["H_table_to_px"])),
+                         "C": np.array(c["C_mm"], float) if c else None}
     return out
 
 
@@ -84,12 +86,28 @@ def _circ_mean90(ds):
     return _fold(math.atan2(np.sin(a).mean(), np.cos(a).mean()) / 4)
 
 
+def _estimate_overhead_C(cam, corners, shape):
+    """Camera assumed to look straight down: nadir = footprint of the image centre. Height from tag magnification:
+    a 24 mm top tag (32 mm up) measures s0 mm on the table plane -> s0/24 = Hc/(Hc-32)."""
+    hs = []
+    for cc in corners:
+        g = np.array([cv2.perspectiveTransform(np.array([[p]], float), cam["Hi"])[0, 0] for p in cc.reshape(4, 2)])
+        s0 = float(np.linalg.norm(np.roll(g, -1, 0) - g, axis=1).mean()); r = s0 / TAG_MM
+        if 1.02 < r < 2.0:
+            hs.append(CUBE_MM * r / (r - 1))
+    nad = cv2.perspectiveTransform(np.array([[[shape[1] / 2, shape[0] / 2]]], float), cam["Hi"])[0, 0]
+    hc = float(np.median(hs)) if hs else 600.0
+    return np.array([nad[0], nad[1], _table_z(*nad) + hc])
+
+
 def detect_image(img, cam):
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
     corners, ids, _ = _DET.detectMarkers(gray)
     tags = []
     if ids is None:
         return tags
+    if cam.get("C") is None:
+        cam = {**cam, "C": _estimate_overhead_C(cam, corners, gray.shape)}
     for cc, i in zip(corners, ids.ravel()):
         i = int(i)
         if i >= 6 * len(NAMES):
@@ -126,6 +144,15 @@ def fuse(tags):
     return out
 
 
+def preferred_cams():
+    """Overhead camera if calibrated (flat top tags, best accuracy), else the low front camera.
+    (Ignored when logs/cube_tag_homography.json exists: find_cubes then fuses every camera in it.)"""
+    if os.path.exists(TAG_H):
+        return None
+    cams = _cams()
+    return ["top"] if "top" in cams else ["front"]
+
+
 def grab(idx, n=10):
     cap = cv2.VideoCapture(idx, cv2.CAP_DSHOW); cap.set(3, 1280); cap.set(4, 720)
     ok, f = False, None
@@ -135,7 +162,53 @@ def grab(idx, n=10):
     return f if ok else None
 
 
+TAG_H = os.path.join(HERE, "logs", "cube_tag_homography.json")
+
+
+def find_cubes_tagplane(cameras=None, images=None, save_dir=None):
+    """Venue method (cube_wand.py + wand_joint.py): homography pixel -> table xy of a SIDE-tag centre, fitted with a held
+    cube (0.86 mm rms, back+front). Per cube: the lowest tag in the image (the side face toward the camera), mapped,
+    then 16 mm away from the camera. Cameras are fused by averaging."""
+    cfg = json.load(open(TAG_H))
+    use = [c for c in (cameras or [k for k in cfg if isinstance(cfg[k], dict)]) if c in cfg]
+    per, paths = {}, {}
+    for cam in use:
+        H = np.array(cfg[cam]["H_px_to_xy_tagplane"])
+        img = images.get(cam) if images else grab(cfg[cam]["idx"])
+        if img is None:
+            continue
+        cs, ids, _ = _DET.detectMarkers(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+        if ids is None:
+            continue
+        best = {}
+        for cc, i in zip(cs, ids.ravel()):
+            i = int(i)
+            if i >= 6 * len(NAMES):
+                continue
+            p = cc.reshape(4, 2); u = p.mean(0)
+            if NAMES[i // 6] not in best or u[1] > best[NAMES[i // 6]][1][1]:
+                best[NAMES[i // 6]] = (i, u, p)
+        for k, (i, u, p) in best.items():
+            m = lambda q: cv2.perspectiveTransform(np.array([[q]], float), H)[0, 0]
+            f = m(u); away = m(u - np.array([0, 30.0])) - f; away /= np.linalg.norm(away) + 1e-9
+            c = f + away * CUBE_MM / 2
+            e = m(p[1]) - m(p[0])
+            per.setdefault(k, []).append({"cam": cam, "xy": c, "tag": i, "yaw": _fold(math.atan2(e[1], e[0]))})
+        if save_dir:
+            os.makedirs(save_dir, exist_ok=True); pth = os.path.join(save_dir, f"cubes_{cam}.jpg"); cv2.imwrite(pth, img); paths[cam] = pth
+    cubes_out = {}
+    for k, obs in sorted(per.items()):
+        xy = np.mean([o["xy"] for o in obs], axis=0)
+        cubes_out[k] = {"xy_mm": [round(float(xy[0]), 1), round(float(xy[1]), 1)], "radius_mm": round(float(np.hypot(*xy)), 1),
+                        "yaw_deg": round(obs[0]["yaw"], 1), "cameras": [o["cam"] for o in obs],
+                        "spread_mm": round(float(max(np.linalg.norm(o["xy"] - xy) for o in obs)), 1), "n_tags": len(obs),
+                        "per_camera": {o["cam"]: [round(float(v), 1) for v in o["xy"]] for o in obs}}
+    return {"cubes": cubes_out, "tags": [], "paths": paths, "method": "tagplane"}
+
+
 def find_cubes(cameras=None, images=None, save_dir=None):
+    if os.path.exists(TAG_H):
+        return find_cubes_tagplane(None, images, save_dir)
     """{'cubes': {A: {...}}, 'tags': [...], 'paths': {cam: jpg}}. `images` = {cam: BGR} to skip capture."""
     cams = _cams()
     use = [c for c in (cameras or cams) if c in cams]

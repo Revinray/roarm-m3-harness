@@ -40,7 +40,7 @@ HOME_JOINTS = [0.0, 0.0, 1.6, 0.0]   # firmware init pose (b,s,e,t)
 APPROACH_MM = 85.0          # hover height above a pick/place point (was 60: tip only ~9 mm over the 75 mm box top, and the
                             # open-loop first pass lands ~12 mm low -> jaws pressed/turned/toppled the box, 2026-11-29)
 GRIP_OPEN = 2.0             # ≈ 70 mm tip-to-tip
-SQUEEZE_RAD = 0.15          # extra close past first contact so the object cannot slip on the lift (autoresearch.py tunes it)
+SQUEEZE_RAD = 0.35          # extra close past first contact (0.15 dropped the 32 mm cube at the venue: crocodile jaw wedges it out)
 
 def _load():
     return json.load(open(POSES)) if os.path.exists(POSES) else {}
@@ -711,7 +711,7 @@ def find_cubes():
     """Where are the printed marker cubes A, B, C? Reads their ArUco tags in the calibrated fixed camera(s).
     Returns each visible cube's table x,y (mm, arm frame), coarse yaw and which tag is on top. No motion."""
     import cubes
-    r = cubes.find_cubes(["front"], save_dir=os.path.join(HERE, "captures", "cubes"))
+    r = cubes.find_cubes(cubes.preferred_cams(), save_dir=os.path.join(HERE, "captures", "cubes"))
     p = next(iter(r["paths"].values()), None)
     return {"cubes": r["cubes"], "visible": sorted(r["cubes"]), "path": p, "posix_path": p}
 

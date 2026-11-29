@@ -1,8 +1,3 @@
-import os as _os
-# Venue may have no internet: use the local HF cache when the weights are already downloaded.
-_cache = _os.path.expanduser("~/.cache/huggingface/hub")
-if _os.path.isdir(_cache) and any("grounding-dino" in d for d in _os.listdir(_cache)):
-    _os.environ.setdefault("HF_HUB_OFFLINE", "1")
 """Open-vocabulary detection and box-prompted segmentation on the local GPU.
 
 Models load once into module-level state. Repeated calls only pay inference time.
@@ -10,6 +5,12 @@ This module never opens cameras or talks to the arm.
 """
 
 from __future__ import annotations
+
+import os as _os
+# Venue may have no internet: use the local HF cache when the weights are already downloaded.
+_cache = _os.path.expanduser("~/.cache/huggingface/hub")
+if _os.path.isdir(_cache) and any("grounding-dino" in d for d in _os.listdir(_cache)):
+    _os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 import math
 import os

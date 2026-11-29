@@ -41,3 +41,5 @@ calibration frames).
 **Current `pitch.mp4` (65.9 s)** is built around `20261129_154312_learn_cameras` (Gemini learns `find_cameras`; trials 0:14-0:59, practice 1:49 / 3:12 / 4:12, promotion and automatic victory dance from 5:07). The home photos are no longer used.
 
 **Dance (16:14-16:17):** `dance_lab.py` searched 7 drive settings (score 17.5 -> 84.7; one earlier attempt stopped by the load limit, speeds then lowered). Heard 95.9 / 123.3 / 83.5 BPM for 96 / 124 / 84 played; tracking 0.984-0.986, 0% stalls. It matches tempo, not beat phase; choreography is coded, drive settings are searched. `pitch_v3.mp4` adds it; `pitch_approved.mp4` is the cut without it.
+
+**Pick + dance chain:** `20261129_163451_take_dance` (take_and_dance.py, scripted chain, 3 runs: run 1 lifted but the dance tripped the roll load limit, run 2 missed 4 grips, run 3 lifted on grip 3, danced 24 s at heard 112.6 BPM, score 82.0, still held; put-down not confirmed). Used in `pitch_v4.mp4`.

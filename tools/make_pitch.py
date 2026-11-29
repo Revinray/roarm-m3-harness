@@ -136,11 +136,11 @@ def s_dsearch(t, d):
     return im
 def s_skills(t, d):
     im = blank(); text(im, "One harness. What it can do so far:", W / 2, 110, 1.2)
-    for i, (a, b) in enumerate((("find_cameras", "learned by an LLM, trusted"), ("dance to music", "tuned itself, 3 new tempos"), ("pick a cube", "retries, remembers the grip"), ("find the table", "by touch"), ("listen and talk", "in a loud hall"))):
+    for i, (a, b) in enumerate((("find_cameras", "learned by an LLM, trusted"), ("dance to music", "tuned by sensors, 4 heard tempos"), ("pick + dance", "skills chained on the real arm"), ("find the table", "by touch"), ("listen and talk", "in a loud hall"))):
         u = ease((t - .3 - i * .55) / .4)
         if u > 0: y = 175 + i * 98; box(im, 170 - 60 * (1 - u), y, 400, 76, OK if i < 2 else ACC, a, True, .9); text(im, b, 610, y + 48, .85, FG, 2, False)
     return im
-MUSIC = {}
+TD = "20261129_163451_take_dance"
 SC = [("A language model drives a robot arm. It misses.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 48, 10)], "Gemini drives the arm through Hebbian RUA. It misses."), 4.2),
  ("Language models improvise. But every try is slow, and nothing is kept.", s_problem, 5.2),
  ("So the idea is a loop. The model plans. The arm tries. Ordinary code measures what really happened, and keeps what works.", s_loop, 8.6),
@@ -150,8 +150,9 @@ SC = [("A language model drives a robot arm. It misses.", footage([Clip("2026112
  ("Known skills start at the top. If one fails, it drops a level, looks again, and changes its grip.", s_ladder, 7.5),
  ("Until it holds.", footage([Clip(L1, "cam3", CR3, 352, 7), Clip(L1, "cam2", CR2, 372.5, 2)], "Missed five times. Changed grip. Got it.", OK), 5.4),
  ("It tunes its own dance too. Motor sensors score seven ways to move, and it keeps the best.", s_dsearch, 7),
- ("DANCE", footage([Clip(DG, "cam3", (330, 0, 950, 534), 80, 1)], "Heard 123 BPM in a loud hall. Dances at that tempo.", OK), 5.5),
- ("Every skill, scored by measurement.", s_skills, 4.8),
+ ("Then it reuses skills. Pick up the cube.", footage([Clip(TD, "cam2", (400, 60, 800, 450), 164, 5)], "Skill 1: pick (3rd grip try)", OK), 3.6),
+ ("DANCE", footage([Clip(TD, "cam3", (330, 0, 950, 534), 213, 1)], "Skill 2: dance, still holding it. Heard 112.6 BPM.", OK), 8.5),
+ ("Every skill, scored by measurement.", s_skills, 4.2),
  ("Improvise. Measure. Keep what works.", s_end, 4)]
 def tts(i, line):
     p = os.path.join(OUT, f"vo{i}.wav")
@@ -161,8 +162,8 @@ def tts(i, line):
 vw = cv2.VideoWriter(os.path.join(OUT, "silent.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), FPS, (W, H)); track = []; T = 0
 for i, (line, fn, d) in enumerate(SC):
     if line == "DANCE":
-        ev = [json.loads(l) for l in open(os.path.join(HERE, "captures", "audio_log", "events.jsonl"))]; mk = json.loads(open(os.path.join(REC, DG, "markers.jsonl")).readline())
-        t_clip = mk["t"] - mk["since_rec_s"] + 80; m = [e for e in ev if e["kind"] == "music" and e["t"] < t_clip][-1]
+        ev = [json.loads(l) for l in open(os.path.join(HERE, "captures", "audio_log", "events.jsonl"))]; mk = json.loads(open(os.path.join(REC, TD, "markers.jsonl")).readline())
+        t_clip = mk["t"] - mk["since_rec_s"] + 213; m = [e for e in ev if e["kind"] == "music" and e["t"] < t_clip][-1]
         with wave.open(os.path.join(HERE, m["wav"])) as w: mus = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32).reshape(-1, w.getnchannels())[:, 0] / 32768; sr = w.getframerate()
         k0 = int((t_clip - m["t"]) * sr); mus = mus[k0:k0 + int(d * sr)]; assert sr == SR and len(mus) > d * SR * .9, (sr, len(mus), k0, m["bpm"]); print("music", m["bpm"], "offset", round(t_clip - m["t"], 2)); n = round(d * FPS); seg = np.zeros(int(n / FPS * SR), np.float32); seg[:len(mus)] = mus[:len(seg)] * .6; track.append(seg)
         for q in range(n): vw.write(fn(q / FPS, d))

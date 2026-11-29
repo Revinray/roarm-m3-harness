@@ -8,17 +8,20 @@ import roarm as R, kin, dance as D
 HERE = os.path.dirname(os.path.abspath(__file__)); BEST = os.path.join(HERE, "logs", "dance_best.json")
 J = "bsetr"; STAGE = {"b": 0.0, "s": 0.05, "e": 1.95, "t": 0.4, "r": 0.0}
 VCAP = {"b": 1.5, "s": 0.8, "e": 0.8, "t": 1.3, "r": 1.1}       # rad/s peak commanded
+UP = os.environ.get("DANCE_UP") == "1"; UP_D = {"s": 0.0, "e": -.40, "t": -.50}; G_HOLD = [3.1]
 SECT = [  # (joint: (amplitude, period in beats, phase in beats)) per 8-beat section; amplitudes auto-limited by VCAP
  {"b": (.55, 4, 0), "e": (.16, 2, 0), "t": (.30, 2, .5), "r": (.5, 4, 1)},
  {"b": (.30, 2, 0), "s": (.10, 2, .5), "e": (.14, 2, 1), "t": (.35, 2, 0), "r": (.8, 4, 0)},
  {"b": (.60, 8, 0), "s": (.10, 4, 0), "e": (.18, 4, 1), "t": (.30, 1, 0), "r": (.9, 2, 0)},
  {"b": (.45, 4, 1), "s": (.08, 2, 0), "e": (.16, 2, .5), "t": (.40, 2, 1), "r": (.6, 2, .5)}]
-def amp(j, a, per, bpm): return min(a, VCAP[j] * (60 / bpm) * per / (2 * math.pi))
+def amp(j, a, per, bpm): return min(a * (.5 if j == 'r' and G_HOLD[0] < 3.05 else 1), VCAP[j] * (60 / bpm) * per / (2 * math.pi))
 def pose(t, bpm, secs):
     beat = t * bpm / 60; q = dict(STAGE); x = beat / 8; i = int(x); u = x - i; w = 0.5 - 0.5 * math.cos(math.pi * min(1, max(0, (u - .75) / .25)))
+    up = (0.5 - 0.5 * math.cos(2 * math.pi * beat / 16)) if UP else 0      # slow reach toward the ceiling, peak at beat 8, 24, ...
     env = min(1, t / 1.6, max(0, (secs - t) / 1.6)); env = 0.5 - 0.5 * math.cos(math.pi * env)
     for k, g in ((i, 1 - w), (i + 1, w)):
-        for j, (a, per, ph) in SECT[k % len(SECT)].items(): q[j] += g * env * amp(j, a, per, bpm) * math.sin(2 * math.pi * (beat + ph) / per)
+        for j, (a, per, ph) in SECT[k % len(SECT)].items(): q[j] += g * env * (.45 if UP and j in 'set' else 1) * amp(j, a, per, bpm) * math.sin(2 * math.pi * (beat + ph) / per)
+    e2 = env * up; q['e'] += UP_D['e'] * e2; q['t'] += UP_D['t'] * e2; q['s'] += UP_D['s'] * e2
     return q
 def check(bpm, secs):
     """Frames AND every corner of the joint box the dance uses must be safe (joints lag each other)."""
@@ -31,14 +34,16 @@ def check(bpm, secs):
     R.check_roll(lo["r"]); R.check_roll(hi["r"])
     if clr < 70: raise R.SafetyError(f"corner clearance {clr:.0f} mm < 70")
     return round(clr)
-def send(s, q, acc, mode, g=3.1):
+def send(s, q, acc, mode, g=None):
+    g = G_HOLD[0] if g is None else g
     if mode == "T102":
         m = {"T": 102, "base": q["b"], "shoulder": q["s"], "elbow": q["e"], "wrist": q["t"], "roll": q["r"], "hand": g, "spd": 0, "acc": acc}
         s.write((json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items()}, separators=(",", ":")) + "\n").encode())
     else:
         for j in J: s.write((json.dumps({"T": 101, "joint": R.JOINT_ID[j], "rad": round(q[j], 4), "spd": 0, "acc": acc}, separators=(",", ":")) + "\n").encode())
 def perform(bpm, secs, hz, acc, mode="T102", lead=0.0):
-    clr = check(bpm, secs); st = R.status(); R.check_health(st); R.seed_last_cmd(st)
+    st = R.status(); STAGE["r"] = max(-1.6, min(1.6, round(st["r"], 3)))      # dance around the current wrist angle: never snap the roll
+    clr = check(bpm, secs); R.check_health(st); R.seed_last_cmd(st)
     s = R.open_serial(); log = []; buf = b""; bad = 0
     try:
         R.move_joints([STAGE[j] for j in "bset"], s=s, verbose=False); time.sleep(.4); s.timeout = 0; s.reset_input_buffer()

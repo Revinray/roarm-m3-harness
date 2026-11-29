@@ -72,7 +72,7 @@ def run(n):
     for i in range(n):
         for w in range(12):
             c = cubes.find_cubes()["cubes"].get("B"); rad = c and math.hypot(*c["xy_mm"])
-            if rad and 165 < rad < 265: break
+            if rad and 150 < rad < 275: break
             if w % 3 == 0: S.say("Could someone put the cube a hand's width in front of me, please?", volume=80)
             time.sleep(6)
         else: print(json.dumps({"trial": i + 1, "pick": False, "why": "cube not in reach"}), flush=True); continue

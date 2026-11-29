@@ -462,6 +462,8 @@ def listen(seconds=5):
     out["posix_path"] = "/home/" + out["path"].split("\\home\\", 1)[-1].replace("\\", "/") if "\\home\\" in out["path"] else out["path"]
     return out
 
+SAY_VOLUME = int(os.environ.get("ROARM_SAY_VOLUME", "40"))   # 0-100 speech volume (venue: soft); the JBL/system volume still applies
+
 @_wrap
 def say(text):
     """Speak `text` out loud through the laptop speaker (Windows text-to-speech). Keep it short (<= 200 chars):
@@ -469,7 +471,7 @@ def say(text):
     import subprocess
     t = str(text).replace("'", " ")[:200]
     ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-          f"$s.Rate = 1; $s.Speak('{t}')")
+          f"$s.Rate = 1; $s.Volume = {SAY_VOLUME}; $s.Speak('{t}')")
     subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], timeout=60, capture_output=True)
     return {"said": t}
 

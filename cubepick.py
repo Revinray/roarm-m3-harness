@@ -123,13 +123,16 @@ def _jaw_drop(w):
     th = math.asin(min(0.99, w / JAW_LEN_MM)); return JAW_LEN_MM * (1 - math.cos(th))
 
 
-HELD_OFF_RT = (20.0, -22.0)  # VENUE, tuned by hover photos 2026-11-29 ~12:50: tip = cube centre - 20 mm radial, +22 mm tangential (cube centre = tip + (20, -22) in the radial frame)
+HELD_OFF_RT = (-5.0, 0.0)  # VENUE, aligned by hover photos from BOTH cameras (back alone is blind along its line of sight): tip = cube centre + 5 mm radial
 OPEN_GRASP_MM = 45.0        # moving jaw dips ~16 mm at this opening
 GRASP_TIP_UP_MM = 17.0      # tip height above the table at grasp (jaw tips ~1 mm above the table)
 
 
-def _tip_for_centre(cx, cy):
-    b = math.atan2(cy, cx); r, t = HELD_OFF_RT
+PLACE_OFF_RT = (40.0, -5.0)  # VENUE, measured: once gripped, the closing jaw pushes the cube OUT - held centre = tip + 40 mm radial, -5 tangential
+
+
+def _tip_for_centre(cx, cy, off=None):
+    b = math.atan2(cy, cx); r, t = off or HELD_OFF_RT
     return cx - (math.cos(b) * r - math.sin(b) * t), cy - (math.sin(b) * r + math.cos(b) * t)
 
 
@@ -159,7 +162,7 @@ def _pick_once(letter="A"):
             "width_mm_est": g.get("width_mm_est"), "find": loc}
 
 
-RETRY_T = (-22.0, -10.0, -34.0, -16.0)   # self-healing: tangential offsets to try in turn (re-finding the cube each time)
+RETRY_T = (0.0, -8.0, 8.0, -16.0)   # self-healing: tangential offsets to try in turn (re-finding the cube each time)
 
 
 def pick_cube(letter="A", tries=4):
@@ -198,12 +201,29 @@ def place_cube(x=None, y=None, on=None):
         if not loc.get("ok"):
             return loc
         x, y = loc["xy"]; stack = cubes.CUBE_MM
-    tx, ty = _tip_for_centre(float(x), float(y))
+    tx, ty = _tip_for_centre(float(x), float(y), PLACE_OFF_RT)
     tz = R.table_z(tx, ty)
     R.move_xyz(tx, ty, tz + stack + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
     R.send({"T": 101, "joint": 5, "rad": GRASP_ROLL, "spd": 0, "acc": 10}, wait=0.8)
     with S._final_descent():
         d = R.guarded_descent(tx, ty, tz + stack + 8.0, 3.0, step=4.0, load_stop=90)
+        # closed-loop: with the held cube just above the table (the wand-calibration geometry) the cameras see where
+        # it really is; shift by the error before letting go (the grip position varies from grasp to grasp)
+        corr = []
+        letter = HELD.get("cube")
+        for _ in range(2 if (letter and not on) else 0):
+            seen = cubes.find_cubes()["cubes"].get(letter)
+            if not seen:
+                break
+            ex, ey = float(x) - seen["xy_mm"][0], float(y) - seen["xy_mm"][1]
+            corr.append([round(ex, 1), round(ey, 1)])
+            if math.hypot(ex, ey) < 6 or math.hypot(ex, ey) > 70:
+                break
+            st = R.status()
+            R.move_xyz(st["x"], st["y"], st["z"] + 12, a3=3.0, verbose=False)
+            tx, ty = st["x"] + ex, st["y"] + ey
+            R.move_xyz(tx, ty, st["z"] + 12, a3=3.0, verbose=False)
+            R.guarded_descent(tx, ty, tz + stack + 8.0, 3.0, step=4.0, load_stop=90)
     S._open_to(R.g_for_width(60))
     time.sleep(0.3)
     with R.grasp_mode():
@@ -212,7 +232,76 @@ def place_cube(x=None, y=None, on=None):
     seen = cubes.find_cubes()["cubes"]
     near = {k: c["xy_mm"] for k, c in seen.items() if math.hypot(c["xy_mm"][0] - x, c["xy_mm"][1] - y) < 30}
     return {"ok": True, "placed_at": [round(float(x), 1), round(float(y), 1)], "stacked_on": on, "descent": d,
-            "cubes_seen_there": near, "placed_ok": bool(near)}
+            "cubes_seen_there": near, "placed_ok": bool(near), "corrections_mm": corr}
+
+
+# ------------------------------------------------------------------ visual-servo grasp (pink jaw stickers, back camera)
+SERVO_CAM = "back"
+SERVO_TIP_UP_MM = 42.0      # servo height: tip this far above the table (jaw tips ~ cube-top height, jaws open 45 mm)
+
+
+def _pink_blobs(img):
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    h, s, v = cv2.split(hsv)
+    m = (((h >= 150) | (h <= 6)) & (s >= 110) & (v >= 110)).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, lab, stats, cents = cv2.connectedComponentsWithStats(m)
+    return [(cents[i], int(stats[i, cv2.CC_STAT_AREA])) for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= 25]
+
+
+def _servo_obs(letter):
+    """Back-camera frame -> (jaw midpoint xy, cube xy) on the tag plane, both through the same homography."""
+    cfg = json.load(open(cubes.TAG_H))[SERVO_CAM]
+    H = np.array(cfg["H_px_to_xy_tagplane"])
+    img = cubes.grab(cfg["idx"], 8)
+    cs, ids, _ = cubes._DET.detectMarkers(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
+    if ids is None:
+        return None, img
+    pts = [cc.reshape(4, 2).mean(0) for cc, i in zip(cs, ids.ravel()) if int(i) // 6 == cubes.NAMES.index(letter) and int(i) < 18]
+    if not pts:
+        return None, img
+    C = np.mean(pts, axis=0)
+    blobs = sorted([b for b in _pink_blobs(img) if np.linalg.norm(b[0] - C) < 170], key=lambda b: -b[1])[:2]
+    if len(blobs) < 2:
+        return {"cube_px": C.tolist(), "pink": len(blobs)}, img
+    P = (blobs[0][0] + blobs[1][0]) / 2
+    m = lambda q: cv2.perspectiveTransform(np.array([[q]], float), H)[0, 0]
+    return {"cube_px": C.tolist(), "jaw_px": P.tolist(), "d_xy": (m(C) - m(P)).tolist()}, img
+
+
+def servo_pick(letter="B", iters=4, gain=0.8, tol=3.0):
+    loc = find(letter)
+    if not loc.get("ok"):
+        return loc
+    x, y = _tip_for_centre(*loc["xy"])
+    tz = R.table_z(x, y)
+    R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
+    R.send({"T": 101, "joint": 5, "rad": GRASP_ROLL, "spd": 0, "acc": 10}, wait=0.8)
+    S._open_to(R.g_for_width(OPEN_GRASP_MM))
+    log = []
+    with S._final_descent():
+        R.move_xyz(x, y, tz + SERVO_TIP_UP_MM, a3=3.0, verbose=False)
+        for k in range(iters):
+            o, img = _servo_obs(letter)
+            cv2.imwrite(os.path.join(HERE, "captures", "cubes", f"servo_{k}.jpg"), img)
+            if not o or "d_xy" not in o:
+                log.append({"k": k, "obs": o}); break
+            d = np.array(o["d_xy"]); log.append({"k": k, "d_mm": [round(float(v), 1) for v in d], "tip": [round(x, 1), round(y, 1)]})
+            if np.linalg.norm(d) < tol:
+                break
+            x, y = x + gain * d[0], y + gain * d[1]
+            R.move_xyz(x, y, tz + SERVO_TIP_UP_MM, a3=3.0, verbose=False)
+        dsc = R.guarded_descent(x, y, tz + GRASP_TIP_UP_MM, 3.0, step=4.0, load_stop=110)
+    g = S.gripper("close")
+    with R.grasp_mode():
+        R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
+    st = R.status()
+    seen = cubes.find_cubes()["cubes"].get(letter)
+    cx, cy = loc["xy"]
+    on_table = bool(seen and math.hypot(seen["xy_mm"][0] - cx, seen["xy_mm"][1] - cy) < 25)
+    holding = bool(g.get("holding")) and st["g"] < 3.05
+    return {"ok": True, "cube": letter, "lifted": holding and not on_table, "holding": holding, "still_on_table": on_table,
+            "servo": log, "descent": dsc, "g": round(st["g"], 3), "width_mm_est": g.get("width_mm_est")}
 
 
 if __name__ == "__main__":
@@ -225,5 +314,7 @@ if __name__ == "__main__":
         print(json.dumps(pick_cube(sys.argv[2] if len(sys.argv) > 2 else "A")))
     elif cmd == "place":
         print(json.dumps(place_cube(float(sys.argv[2]), float(sys.argv[3]))))
+    elif cmd == "servo":
+        print(json.dumps(servo_pick(sys.argv[2] if len(sys.argv) > 2 else "B")))
     elif cmd == "stack":
         print(json.dumps(place_cube(on=sys.argv[2])))

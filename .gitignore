@@ -20,3 +20,7 @@ setups/*/previous_live/
 !calib/*.png
 !docs/**/*.png
 *.wav
+
+# SO-101 bootstrap artifacts
+.venv-so101/
+setups_so101/*/frames/

@@ -1,0 +1,23 @@
+{
+ "station_cameras": [
+  "wrist"
+ ],
+ "frames": {
+  "wrist": "/Users/samuelho/roarm-m3-gemini/setups_so101/2026-11-29_114943/frames/station_wrist.jpg"
+ },
+ "usb_cameras": [
+  {
+   "index": 0,
+   "name": "USB HD Camera"
+  },
+  {
+   "index": 1,
+   "name": "FaceTime HD Camera"
+  },
+  {
+   "index": 2,
+   "name": "Capture screen 0"
+  }
+ ],
+ "time": "2026-11-29 11:49:56"
+}

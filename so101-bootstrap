@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# SO-101 venue bootstrap through the running RUA station.
+#   ./so101-bootstrap connect | sensors | cameras | table --yes-motion | report | all
+# Uses the Python that has hebbian_rua and pyserial. Override with RUA_PY=...
+DIR="$(dirname "$(readlink -f "$0")")"
+PY="${RUA_PY:-$HOME/rua/.venv/bin/python}"
+export HEBBIAN_STATION_URL="${HEBBIAN_STATION_URL:-http://127.0.0.1:8792}"
+exec "$PY" "$DIR/so101_bootstrap.py" "$@"

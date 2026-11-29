@@ -1,0 +1,7 @@
+{
+ "points": [],
+ "lag_mm": 4.0,
+ "effort_jump": 60.0,
+ "time": "2026-11-29 11:51:26",
+ "error": "AttributeError: type object 'ArmMode' has no attribute 'HOLDING'"
+}

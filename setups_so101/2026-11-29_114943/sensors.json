@@ -1,0 +1,48 @@
+{
+ "poses": {
+  "rest": {
+   "shoulder_pan": {
+    "effort_mean": 0.0,
+    "effort_std": 0.0,
+    "effort_range": 0.0,
+    "joint_std": 0.00077
+   },
+   "shoulder_lift": {
+    "effort_mean": 0.0,
+    "effort_std": 0.0,
+    "effort_range": 0.0,
+    "joint_std": 0.01069
+   },
+   "elbow_flex": {
+    "effort_mean": 0.0,
+    "effort_std": 0.0,
+    "effort_range": 0.0,
+    "joint_std": 0.0
+   },
+   "wrist_flex": {
+    "effort_mean": 0.0,
+    "effort_std": 0.0,
+    "effort_range": 0.0,
+    "joint_std": 0.0
+   },
+   "wrist_roll": {
+    "effort_mean": 0.0,
+    "effort_std": 0.0,
+    "effort_range": 0.0,
+    "joint_std": 0.0
+   },
+   "tool_z": {
+    "mean": 0.0448,
+    "std": 0.0021,
+    "range_mm": 8.59
+   }
+  }
+ },
+ "thresholds": {
+  "effort_jump": 60.0,
+  "lag_mm": 4.0,
+  "rule": "effort = clamp(8 * worst idle effort std + 40, 60, 250); lag = 4 mm"
+ },
+ "samples": 15,
+ "time": "2026-11-29 11:50:53"
+}

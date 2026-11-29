@@ -1,0 +1,59 @@
+{
+ "station": "http://127.0.0.1:8792",
+ "arm": "arm",
+ "mode": "disabled",
+ "fault": null,
+ "gripper": 0.1329941860465116,
+ "joints_rad": [
+  0.0147,
+  0.1031,
+  -0.4545,
+  -0.2857,
+  -1.4416
+ ],
+ "joints_deg": [
+  0.8,
+  5.9,
+  -26.0,
+  -16.4,
+  -82.6
+ ],
+ "tool_m": [
+  0.3679,
+  -0.0042,
+  0.3774
+ ],
+ "limits_rad": {
+  "shoulder_pan": [
+   -1.983,
+   2.179
+  ],
+  "shoulder_lift": [
+   -1.857,
+   1.784
+  ],
+  "elbow_flex": [
+   -1.797,
+   1.576
+  ],
+  "wrist_flex": [
+   -1.823,
+   1.736
+  ],
+  "wrist_roll": [
+   -2.896,
+   2.973
+  ]
+ },
+ "usb_adapters": [
+  {
+   "device": "/dev/cu.usbmodem5B7B0097801",
+   "serial": "5B7B009780",
+   "description": "USB Single Serial"
+  }
+ ],
+ "controller_serial": "5B7B009780",
+ "config_dir": "/Users/samuelho/so101-arm-configs/arms/5B7B009780",
+ "issues": [],
+ "time": "2026-11-29 11:49:43"
+}

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-29T14:51:37",
+ "updated": "2026-11-29T15:48:15",
  "skills": {
   "move_object": {
    "name": "move_object",
@@ -366,6 +366,92 @@
      "event": "promotion revoked",
      "status": "candidate",
      "reason": "gate ignored placed_ok; rescored from logs/server_calls.jsonl: 2/5 runs placed within 30 mm; record restarted"
+    }
+   ]
+  },
+  "find_cameras": {
+   "name": "find_cameras",
+   "description": "Point the arm at each known fixed camera (front, then back), say a short hello to each, and return home.",
+   "level": 2,
+   "params": {
+    "greeting": {
+     "type": "string",
+     "description": "Short greeting word or phrase spoken to each camera",
+     "default": "Hello"
+    }
+   },
+   "steps": [
+    {
+     "args": {
+      "name": "front"
+     },
+     "tool": "point_at_camera"
+    },
+    {
+     "args": {
+      "text": "{greeting} front camera!"
+     },
+     "tool": "say"
+    },
+    {
+     "tool": "point_at_camera",
+     "args": {
+      "name": "back"
+     }
+    },
+    {
+     "tool": "say",
+     "args": {
+      "text": "{greeting} back camera!"
+     }
+    },
+    {
+     "args": {},
+     "tool": "home"
+    }
+   ],
+   "status": "trusted",
+   "created": "2026-11-29T15:44:56",
+   "seed": false,
+   "stats": {
+    "runs": 3,
+    "ok": 3,
+    "fail": 0,
+    "consec_fail": 0,
+    "since_change": {
+     "runs": 0,
+     "ok": 0
+    }
+   },
+   "history": [
+    {
+     "ts": "2026-11-29T15:44:56",
+     "event": "defined",
+     "level": 2
+    },
+    {
+     "ts": "2026-11-29T15:45:50",
+     "event": "practice",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "ts": "2026-11-29T15:47:15",
+     "event": "practice",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "ts": "2026-11-29T15:48:15",
+     "event": "practice",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "ts": "2026-11-29T15:48:15",
+     "event": "auto-promoted",
+     "status": "trusted",
+     "reason": "3/3 ok"
     }
    ]
   }

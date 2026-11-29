@@ -34,7 +34,7 @@
    "pose_aim_err_deg": 0.0,
    "detected": false,
    "image": "captures/camloc/point_back_it0.jpg",
-   "time": "2026-11-29 13:57:19"
+   "time": "2026-11-29 15:47:56"
   }
  },
  "front": {
@@ -72,7 +72,7 @@
    "pose_aim_err_deg": 0.0,
    "detected": false,
    "image": "captures/camloc/point_front_it0.jpg",
-   "time": "2026-11-29 13:57:34"
+   "time": "2026-11-29 15:47:40"
   }
  },
  "_wrist": {

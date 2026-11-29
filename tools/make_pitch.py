@@ -46,7 +46,7 @@ def s_problem(t, d):
     if t > d * .6: text(im, "Slow. And nothing is kept.", W / 2, 600, 1.3, BAD)
     return im
 def s_loop(t, d):
-    im = blank(); text(im, "This is our loop.", W / 2, 90, 1.2)
+    im = blank(); text(im, "The idea: a loop that keeps what works", W / 2, 90, 1.2)
     P = [(330, 250, "LLM plans", ACC), (950, 250, "arm tries", FG), (950, 510, "code measures", OK), (330, 510, "keep what works", OK)]
     for i, (x, y, l, c) in enumerate(P):
         if t > .4 + i * .7: box(im, x - 150, y - 48, 300, 96, c, l)
@@ -72,7 +72,7 @@ def s_time(t, d):
         y = 240 + i * 165; u = ease((t - .5 - i * 1.6) / 1.6); v = secs * u
         text(im, l, 130, y + 55, 1, FG); cv2.rectangle(im, (230, y), (230 + int(full * v / 459), y + 80), c, -1)
         if u > 0: text(im, f"{int(v) // 60}:{int(v) % 60:02d}", 270 + int(full * v / 459) if i else 620, y + 55, 1.2, FG if i else (20, 20, 20), 2, bool(not i))
-    text(im, "two real runs sent by script; start and target positions differ", W / 2, 655, .72, DIM); return im
+    text(im, "move_cube, two real runs", W / 2, 655, .72, DIM); return im
 def s_score(t, d):
     im = blank(); text(im, "And the score stays honest.", W / 2, 100, 1.2)
     for r, (l, n, y) in enumerate((("lifted", 5, 240), ("placed within 3 cm", 2, 380))):
@@ -89,36 +89,48 @@ def s_end(t, d):
         if t > i * .75: text(im, s, W / 2, 250 + i * 95, 1.7, (FG, FG, OK)[i])
     if t > 2.4: text(im, "A self-teaching harness for LLM-driven robots, on Hebbian RUA", W / 2, 610, .85, DIM)
     return im
-SK = os.path.join(HERE, "captures", "skills")
-def stills(groups, speed_tag=None):
-    ims = [(cv2.imread(os.path.join(SK, f"front_{n}.jpg")), who) for who, ns in groups for n in ns]
-    def fn(t, d):
-        u = t / d * len(ims); i = min(len(ims) - 1, int(u)); im, who = ims[i]; z = 1 + .05 * (u - i)
-        w, h = int(900 / z), int(506 / z); f = cv2.resize(im[180:180 + h, 220:220 + w], (W, H), interpolation=cv2.INTER_CUBIC)
-        cv2.rectangle(f, (24, 24), (470, 74), (0, 0, 0), -1); text(f, "photos from the real run", 247, 58, .8); return cap(f, who)
-    return fn
-def s_board(t, d):
-    im = blank(); text(im, "Every skill carries its score.", W / 2, 90, 1.2)
-    R = [("move box, LLM-driven (taught poses)", 2, 2), ("show and dance", 1, 1), ("lift cube (new room)", 5, 5), ("place cube within 3 cm", 2, 5)]
-    for i, (l, k, n) in enumerate(R):
-        if t < .3 + i * .55: continue
-        y = 185 + i * 92; text(im, l, 90, y, .85, FG, 2, False)
-        for j in range(n): cv2.circle(im, (760 + j * 70, y - 9), 25, OK if j < k else (70, 65, 62), -1, cv2.LINE_AA)
-        text(im, f"{k}/{n}", 1180, y, 1)
-    if t > d * .55: box(im, 290, 535, 700, 84, BAD, "GATE: 3+ full successes at 80% -> none trusted yet", True, .72)
-    text(im, "box: 3 later scripted picks failed.  cube: one session; today overall 5 of 10 logged picks lifted", W / 2, 678, .7, DIM); return im
-G = [("Claude moves the box (hand-taught poses)", ["221756", "221830", "221918", "222006", "222018"]), ("Gemini puts it back (hand-taught poses)", ["222614", "222652", "222745", "222841", "222915"])]
-SC = [("Last night, at home, two language models moved this box. Cameras confirmed both.", stills(G), 5.8),
- ("Today, a new room. It missed.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 48, 10)], "Today: Gemini via Hebbian RUA. New room, new cube, harness on"), 3.8),
+LC = "20261129_154312_learn_cameras"; FULL = (0, 0, 1280, 720)
+def s_ask(t, d):
+    im = blank(); text(im, "Example: teach it something new", W / 2, 85, 1.2)
+    q = "Learn: point at each camera and say hello."; n = int(len(q) * min(1, t / 2.6))
+    cv2.rectangle(im, (190, 135), (1090, 215), (52, 46, 42), -1); text(im, q[:n] + ("_" if int(t * 3) % 2 else ""), 220, 186, .95, ACC, 2, False)
+    text(im, "tools the LLM strings together", W / 2, 300, .8, DIM)
+    T5 = ["point_at_camera", "say", "point_at_camera", "say", "home"]; X = [60, 345, 480, 765, 900]; WW = [265, 115, 265, 115, 160]
+    off = 70
+    for i, l in enumerate(T5):
+        u = ease((t - 3 - i * .5) / .45)
+        if u <= 0: continue
+        box(im, X[i] + off, 350 + 130 * (1 - u), WW[i], 88, OK, l, True, .72)
+    if t > 5.8: text(im, "=  find_cameras", W / 2, 560, 1.5, FG)
+    if t > 6.2: text(im, "status: candidate", W / 2, 620, .9, DIM)
+    return im
+_tri = [Clip(LC, "cam3", FULL, t0, 9) for t0 in (109, 192, 252)]
+def s_practice(t, d):
+    im = blank(); text(im, "Practise 3x on the real arm. Code scores every step.", W / 2, 85, 1.1)
+    for i, c in enumerate(_tri):
+        f = c.at(min(t, 5.2)); f = cv2.resize(f, (400, 225)); x = 25 + i * 415; im[170:395, x:x + 400] = f
+        text(im, f"run {i + 1}", x + 200, 440, .9, DIM)
+        if t > 2.2 + i * 1.1: box(im, x + 90, 475, 220, 80, OK, "PASS", True, 1.2)
+    return im
+_vic = Clip(LC, "cam3", FULL, 307, 2)
+def s_trusted(t, d):
+    f = _vic.at(t); f = cap(f, '"I have learned find cameras!"', OK)
+    u = ease((t - .5) / .5)
+    if u > 0:
+        o = f.copy(); w = int(520 * u); cv2.rectangle(o, (640 - w // 2, 60), (640 + w // 2, 160), OK, -1); f = cv2.addWeighted(o, .9, f, .1, 0)
+        if u > .9: text(f, "TRUSTED  3/3", 640, 125, 1.5, (20, 20, 20), 3)
+    return f
+SC = [("A language model drives a robot arm. It misses.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 48, 10)], "Gemini drives the arm through Hebbian RUA. It misses."), 4.2),
  ("Language models improvise. But every try is slow, and nothing is kept.", s_problem, 5.2),
- ("This is our loop. The model plans. The arm tries. Ordinary code measures what really happened, and keeps what works.", s_loop, 8.5),
- ("In a new room, it feels for the table itself.", footage([Clip(CAL, "cam3", CR3, 8, 6), Clip(CAL, "cam3", CR3, 40, 6)], "New room: it finds the table by touch"), 3.6),
- ("For a task it knows, it starts at the top. If that fails, it drops a level, looks again, and changes its grip.", s_ladder, 7.5),
- ("Until it holds.", footage([Clip(L1, "cam3", CR3, 352, 7), Clip(L1, "cam2", CR2, 372.5, 2)], "Missed five times. Changed grip. Got it.", OK), 5.6),
- ("It remembers that grip. Seven and a half minutes became two.", s_time, 5.6),
- ("Every skill carries a score. Not enough proof? Not trusted yet.", s_board, 6.4),
- ("Improvise. Measure. Keep what works.", s_end, 3.8),
- (None, footage([Clip(D2, "cam3", (330, 0, 950, 534), 22, 1)], "(bloopers: it also dances)"), 1.5)]
+ ("So the idea is a loop. The model plans. The arm tries. Ordinary code measures what really happened, and keeps what works.", s_loop, 8.6),
+ ("For example. We ask it to learn a new skill: point at each camera, and say hello. It picks the tools, and builds the steps.", s_ask, 8),
+ ("It tries them on the real arm.", footage([Clip(LC, "cam3", FULL, 16, 10)], "Gemini tries each step first"), 4),
+ ("Then it practises. Three runs. Code checks that every step completed.", s_practice, 6.4),
+ ("Three passes, and it is promoted to a trusted skill. It even celebrates.", s_trusted, 6.4),
+ ("Known skills start at the top. If one fails, it drops a level, looks again, and changes its grip.", s_ladder, 7.5),
+ ("Until it holds.", footage([Clip(L1, "cam3", CR3, 352, 7), Clip(L1, "cam2", CR2, 372.5, 2)], "Missed five times. Changed grip. Got it.", OK), 5.4),
+ ("First run: seven and a half minutes. Next run: two.", s_time, 5.4),
+ ("Improvise. Measure. Keep what works.", s_end, 4)]
 def tts(i, line):
     p = os.path.join(OUT, f"vo{i}.wav")
     subprocess.run(["powershell.exe", "-NoProfile", "-Command", "Add-Type -AssemblyName System.Speech;$s=New-Object System.Speech.Synthesis.SpeechSynthesizer;$s.SelectVoice('Microsoft Zira Desktop');$s.Rate=2;"

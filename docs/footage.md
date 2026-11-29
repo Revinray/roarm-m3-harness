@@ -37,3 +37,5 @@ calibration frames).
 **Submission cut:** `captures/video/pitch.mp4`, built by `tools/make_pitch.sh` (animated, voice-over, numbers from logs). Opening = `20261129_150906_gemini_rua`: Gemini 4 Carbon through RUA, 4 grip tries missed, no lift; stopped by our 13 min limit. The back camera had been moved before that run, so its calibration was stale (cameras 32 mm apart).
 
 `pitch.mp4` opening: photos `captures/skills/front_2217*-2220*` (Sonnet, pick_spot -> drop_spot) and `front_2226*-2229*` (Gemini 4 Neon via agy, back again), 2026-11-28; lift and place confirmed in logs/server_calls.jsonl. Poses were hand-taught; later scripted box picks failed 3/3 (NOTES.md).
+
+**Current `pitch.mp4` (65.9 s)** is built around `20261129_154312_learn_cameras` (Gemini learns `find_cameras`; trials 0:14-0:59, practice 1:49 / 3:12 / 4:12, promotion and automatic victory dance from 5:07). The home photos are no longer used.

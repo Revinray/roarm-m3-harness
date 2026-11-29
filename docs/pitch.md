@@ -93,7 +93,7 @@ that the LLM-written programs teach. The LLM stays the teacher. It never becomes
 | Level | Status |
 |---|---|
 | lv1: LLM-callable, parameterised smooth actions (wave, point, dance) | Built and run on the arm |
-| lv2: self-healing trials scored by fixed code, skill promotion | Retries and the fall-down ladder ran on the arm. **No valid promotion yet:** `move_cube` was promoted at 14:52 by a gate that ignored placement; rescored it is 2/5 (lift 5/5, placed within 30 mm 2/5), so it was put back to candidate and the gate now requires placement |
+| lv2: self-healing trials scored by fixed code, skill promotion | Retries and the fall-down ladder ran on the arm. **`find_cameras` promoted to trusted (3/3, 15:48):** Gemini via RUA tried the tools, defined the skill and practised it; a pass means every step completed (aim reached, line spoken), not that the camera was seen. `move_cube` was earlier promoted at 14:52 by a gate that ignored placement; rescored it is 2/5 (lift 5/5, placed within 30 mm 2/5), so it was put back to candidate and the gate now requires placement |
 | lv3: learned policy trained from the logged trials | Next step. Data is being collected now |
 
 ---

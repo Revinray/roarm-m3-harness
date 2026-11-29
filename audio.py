@@ -66,11 +66,22 @@ def tempo(x, sr, lo=60, hi=180):
     return round(60.0 * fps / k, 1), round(conf, 3)
 
 
+def bass(x, sr, lo=40.0, hi=180.0):
+    """Keep only the kick-drum band: in a loud hall, voices swamp the raw signal (venue test: raw 66-157 BPM at
+    conf ~0.1, bass band 112.6 BPM on all 3 mics at conf up to 0.48 for a 112 BPM track)."""
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1.0 / sr)
+    X[(f < lo) | (f > hi)] = 0
+    return np.fft.irfft(X, len(x))
+
+
 def listen(seconds=5.0):
     x, sr, path = record(seconds)
     rms = float(np.sqrt((x ** 2).mean()))
-    bpm, conf = tempo(x, sr)
+    b_raw, c_raw = tempo(x, sr)
+    b_bass, c_bass = tempo(bass(x, sr), sr)
+    bpm, conf, band = (b_bass, c_bass, "bass") if (c_bass or 0) >= (c_raw or 0) else (b_raw, c_raw, "raw")
     return {"path": path, "seconds": float(seconds), "rms": round(rms, 4),
             "loudness_db": round(20 * np.log10(rms + 1e-9), 1),
             "tempo_bpm": bpm, "tempo_confidence": conf,
-            "music_likely": bool(bpm and conf > 0.25 and rms > 0.01)}
+            "music_likely": bool(bpm and conf > 0.15 and rms > 0.01), "tempo_band": band,
+            "tempo_raw": [b_raw, c_raw], "tempo_bass": [b_bass, c_bass]}

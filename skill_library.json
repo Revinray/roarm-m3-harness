@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-29T01:56:43",
+ "updated": "2026-11-29T13:57:49",
  "skills": {
   "move_object": {
    "name": "move_object",
@@ -188,22 +188,10 @@
   },
   "greet_cameras": {
    "name": "greet_cameras",
-   "description": "Point the gripper and wrist camera at each fixed camera in turn (side, back, front), greet it out loud, then go home.",
+   "description": "Point the gripper and wrist camera at each fixed camera in turn (back, front), greet it out loud, then go home.",
    "level": 2,
    "params": {},
    "steps": [
-    {
-     "tool": "point_at_camera",
-     "args": {
-      "name": "side"
-     }
-    },
-    {
-     "tool": "say",
-     "args": {
-      "text": "hello side camera"
-     }
-    },
     {
      "tool": "point_at_camera",
      "args": {
@@ -237,13 +225,13 @@
    "created": "2026-11-29T01:27:05",
    "seed": false,
    "stats": {
-    "runs": 1,
-    "ok": 1,
+    "runs": 2,
+    "ok": 2,
     "fail": 0,
     "consec_fail": 0,
     "since_change": {
-     "runs": 1,
-     "ok": 1
+     "runs": 2,
+     "ok": 2
     }
    },
    "history": [
@@ -254,6 +242,12 @@
     },
     {
      "ts": "2026-11-29T01:49:16",
+     "event": "run",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "ts": "2026-11-29T13:57:49",
      "event": "run",
      "ok": true,
      "detail": null

@@ -1,116 +1,78 @@
 {
- "side": {
-  "C_mm": [
-   96.6,
-   -582.7,
-   -9.8
-  ],
-  "axis": [
-   0.075,
-   0.955,
-   0.289
-  ],
-  "rms_px": 7.01,
-  "n_points": 13,
-  "model": "pnp",
-  "dlt_C_mm": [
-   96.4,
-   -591.3,
-   -15.9
-  ],
-  "dlt_rms_px": 5.95,
-  "source": "auto",
-  "time": "2026-11-29 01:19:35",
-  "run": "captures/camloc/run_20261129_005852,captures/camloc/run_20261129_011053",
-  "f_px": 1212.0,
-  "C_loo_spread_mm": 32.0,
-  "pointing": {
-   "aim_mm": [
-    54.5,
-    -588.1,
-    -98.9
-   ],
-   "angular_error_deg": 0.0,
-   "pose_aim_err_deg": 0.0,
-   "detected": true,
-   "image": "captures/camloc/point_side_it1.jpg",
-   "time": "2026-11-29 01:47:21"
-  }
- },
  "back": {
   "C_mm": [
-   330.5,
-   -398.9,
-   476.8
+   41.9,
+   702.5,
+   447.4
   ],
   "axis": [
-   -0.48,
-   0.563,
-   -0.672
+   -0.306,
+   0.781,
+   0.544
   ],
-  "rms_px": 10.6,
+  "rms_px": 2.03,
   "n_points": 15,
-  "model": "pnp",
+  "model": "pnp_from_homography",
   "dlt_C_mm": [
    314.9,
    -362.7,
    426.8
   ],
   "dlt_rms_px": 8.19,
-  "source": "auto",
-  "time": "2026-11-29 01:19:40",
+  "source": "homography",
+  "time": "2026-11-29 13:56:27",
   "run": "captures/camloc/run_20261129_005852,captures/camloc/run_20261129_011053",
-  "f_px": 1073.9,
+  "f_px": 1200,
   "C_loo_spread_mm": 77.1,
   "pointing": {
    "aim_mm": [
-    353.8,
-    -378.4,
-    421.5
+    41.9,
+    702.5,
+    447.4
    ],
-   "angular_error_deg": 2.3,
+   "angular_error_deg": null,
    "pose_aim_err_deg": 0.0,
-   "detected": true,
-   "image": "captures/camloc/point_back_it2.jpg",
-   "time": "2026-11-29 01:48:29"
+   "detected": false,
+   "image": "captures/camloc/point_back_it0.jpg",
+   "time": "2026-11-29 13:57:19"
   }
  },
  "front": {
   "C_mm": [
-   186.2,
-   315.3,
-   -10.5
+   532.0,
+   308.9,
+   1.4
   ],
   "axis": [
-   0.051,
-   -0.999,
-   -0.012
+   -0.697,
+   -0.683,
+   -0.22
   ],
-  "rms_px": 9.64,
+  "rms_px": 6.49,
   "n_points": 12,
-  "model": "pnp",
+  "model": "pnp_from_homography",
   "dlt_C_mm": [
    189.7,
    317.7,
    -12.1
   ],
   "dlt_rms_px": 8.83,
-  "source": "auto",
-  "time": "2026-11-29 01:19:44",
+  "source": "homography",
+  "time": "2026-11-29 13:56:27",
   "run": "captures/camloc/run_20261129_005852,captures/camloc/run_20261129_011053",
-  "f_px": 859.6,
+  "f_px": 1100,
   "C_loo_spread_mm": 33.1,
   "pointing": {
    "aim_mm": [
-    186.2,
-    315.3,
-    -10.5
+    532.0,
+    308.9,
+    1.4
    ],
-   "angular_error_deg": 0.0,
+   "angular_error_deg": null,
    "pose_aim_err_deg": 0.0,
-   "detected": true,
+   "detected": false,
    "image": "captures/camloc/point_front_it0.jpg",
-   "time": "2026-11-29 01:48:57"
+   "time": "2026-11-29 13:57:34"
   }
  },
  "_wrist": {

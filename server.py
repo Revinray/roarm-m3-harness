@@ -156,8 +156,23 @@ def narrate(skill, args):
     vol = os.environ.get("ROARM_SAY_VOLUME", "40")
     ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
           f"$s.Rate = 1; $s.Volume = {vol}; $s.Speak('{line.replace(chr(39), ' ')}')")
+    meta = None
+    try:                                  # also render to captures/audio_log/ for the video soundtrack (best-effort)
+        import audiolog
+        ps, meta = audiolog.speech_ps(line, vol, "narrate")
+    except Exception:
+        pass
     try:
-        subprocess.Popen(["powershell.exe", "-NoProfile", "-Command", ps], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p = subprocess.Popen(["powershell.exe", "-NoProfile", "-Command", ps], stdout=subprocess.PIPE if meta else subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, text=True)
+        if meta:
+            def _fin():
+                try:
+                    out, _ = p.communicate(timeout=120)
+                    audiolog.finish_speech(meta, out)
+                except Exception:
+                    pass
+            threading.Thread(target=_fin, daemon=True).start()
     except Exception:
         pass
 
@@ -196,9 +211,12 @@ class MockSkills:
                 "visible": sorted(k for k in self.CUBES if k != self.holding), "mock": True}
     def ask_for_help(self, request="Could someone help me?", wait_s=20):
         return {"ok": True, "asked": request, "scene_changed": False, "changes": {}, "mock": True}
-    def pick_cube(self, cube="A"):
+    def pick_cube(self, cube="A", ask_help=True):
         cube = str(cube).upper()
         if cube not in self.CUBES: return {"ok": False, "error": f"no cube {cube}"}
+        if self.pick_fails > 0:                              # ROARM_MOCK_PICK_FAILS: rehearse the run_task fall-down ladder
+            self.pick_fails -= 1; time.sleep(0.3 * self.delay)
+            return {"ok": True, "cube": cube, "lifted": False, "holding": False, "still_on_table": True, "mock": True}
         time.sleep(0.5 * self.delay); self.holding = cube; self.grip = "closed"
         return {"ok": True, "cube": cube, "lifted": True, "holding": True, "grasp_xy": self.CUBES[cube], "mock": True}
     def place_cube(self, x=None, y=None, on=None):

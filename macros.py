@@ -301,6 +301,13 @@ def describe(s):
 
 # ------------------------------------------------------------------ meta tools
 META_SCHEMAS = {
+    "run_task": ("Do a known task the robust way: run the trusted L2 task first; if a step fails, DROP to its L1 skills "
+                 "one by one (re-locating and retrying the failed one); if that fails too, hand back to you at L0 with "
+                 "the failure details. Every level change is logged and counts toward promotion/demotion. "
+                 "Use for tasks in the library such as move_cube.",
+                 _obj({"task": {"type": "string", "description": "L2 task name, e.g. move_cube"},
+                       "args": {"type": "object", "description": "the task's parameters, e.g. {cube: 'B', x: 220, y: 0}"}},
+                      ["task"])),
     "list_skills": ("List tools by level (L0 primitive, L1 skill, L2 task) with library status, success stats and "
                     "params. Optional level filters to one level.",
                     _obj({"level": {"type": "integer", "minimum": 0, "maximum": 2, "description": "only this level"}})),
@@ -448,6 +455,69 @@ class Macros:
         sb.b.at, sb.b.holding, sb.b.grip = "home", False, "closed"
         sb.refresh()
         return sb
+
+    # ---- the ladder: start at the top, fall down a level on failure
+    def _say(self, text):
+        import os as _os
+        if _os.environ.get("ROARM_NARRATE") == "1" and "say" in self.d.params:
+            try: self.d.call("say", {"text": text}, client="ladder")
+            except Exception: pass
+
+    def _meta_run_task(self, args, client):
+        name = args.get("task"); targs = args.get("args") or {}
+        if name not in self.lib.skills:
+            return {"ok": False, "error": f"unknown task '{name}'", "known": sorted(self.lib.skills)}
+        s = self.lib.skills[name]
+        ladder = []
+        # level 3 (L2 task): one call
+        self._say(f"I know this task. Running {name.replace('_', ' ')}.")
+        top = self.execute(name, targs, f"{client}>ladder")
+        ladder.append({"level": s["level"], "tool": name, "ok": top.get("ok"), "error": top.get("error")})
+        if top.get("ok"):
+            return {"ok": True, "task": name, "solved_at_level": s["level"], "ladder": ladder,
+                    "status": top.get("status"), "stats": top.get("stats"), "status_change": top.get("status_change")}
+        # level 2 (L1 skills): redo the remaining steps one by one, retrying the failed one after a fresh look
+        failed_i = (top.get("steps") or [{}])[-1].get("step", 1) - 1
+        self._say("That did not work. Dropping down a level to do it step by step.")
+        env = {p: targs.get(p, spec.get("default")) for p, spec in s["params"].items()}
+        steps = s["steps"][failed_i:]
+        ok_l1, reports = True, []
+        for k, step in enumerate(steps):
+            for attempt in range(2):
+                try:
+                    a = substitute(step.get("args") or {}, env)
+                except TemplateError as e:
+                    a = step.get("args") or {}
+                res = self.d.call(step["tool"], a, client=f"{client}>ladder-L1")
+                exp = step.get("expect") or {}
+                good = bool(res.get("ok")) and all(res.get(kk) == vv for kk, vv in exp.items())
+                if step.get("save_as"): env[step["save_as"]] = res
+                reports.append({"tool": step["tool"], "attempt": attempt + 1, "ok": good,
+                                "error": None if good else res.get("error") or {kk: res.get(kk) for kk in exp}})
+                if good or step.get("if_ok_false") == "continue":
+                    break
+                if attempt == 0:
+                    self._say(f"{step['tool'].replace('_', ' ')} failed. Looking again and retrying.")
+                    if "find_cubes" in self.d.params:
+                        self.d.call("find_cubes", {}, client=f"{client}>ladder-L1")
+            if not reports[-1]["ok"] and step.get("if_ok_false") != "continue":
+                ok_l1 = False; break
+        ladder.append({"level": s["level"] - 1, "steps": reports, "ok": ok_l1})
+        if ok_l1:
+            self._say("Recovered by going step by step.")
+            self.lib._log(s, event="recovered_at_L1", task=name, failed_step=failed_i + 1)
+            self.lib.save()
+            return {"ok": True, "task": name, "solved_at_level": s["level"] - 1, "ladder": ladder,
+                    "note": f"L2 task failed at step {failed_i + 1}; recovered with L1 skills. The L2 record counts the failure."}
+        # level 1 (L0 primitives): hand back to the LLM
+        self._say("I need to think about this one. Handing over to the planner.")
+        self.lib._log(s, event="handoff_to_L0", task=name)
+        self.lib.save()
+        return {"ok": False, "task": name, "solved_at_level": None, "ladder": ladder, "handoff": "L0",
+                "message": "Both the L2 task and its L1 skills failed. Compose a solution from L0 primitives "
+                           "(move_to, set_gripper, set_roll, read_sensors, wait) using perception results, or ask_for_help. "
+                           "If you succeed, define_skill the sequence so it can be promoted.",
+                "primitives": [n for n in PRIM_SCHEMAS]}
 
     # ---- meta tools
     def _meta_list_skills(self, args, client):

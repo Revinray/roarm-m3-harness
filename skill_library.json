@@ -253,6 +253,69 @@
      "detail": null
     }
    ]
+  },
+  "move_cube": {
+   "name": "move_cube",
+   "description": "Move a printed marker cube to a table point: find it, pick it (self-healing retries), set it down at (x, y), check where it landed.",
+   "level": 2,
+   "params": {
+    "cube": {
+     "type": "string",
+     "description": "cube letter A/B/C",
+     "default": "B"
+    },
+    "x": {
+     "type": "number",
+     "description": "target x mm",
+     "default": 220
+    },
+    "y": {
+     "type": "number",
+     "description": "target y mm",
+     "default": 0
+    }
+   },
+   "steps": [
+    {
+     "tool": "find_cubes",
+     "args": {}
+    },
+    {
+     "tool": "pick_cube",
+     "args": {
+      "cube": "{cube}",
+      "ask_help": false
+     },
+     "expect": {
+      "lifted": true
+     }
+    },
+    {
+     "tool": "place_cube",
+     "args": {
+      "x": "{x}",
+      "y": "{y}"
+     }
+    },
+    {
+     "tool": "find_cubes",
+     "args": {}
+    }
+   ],
+   "status": "candidate",
+   "created": "2026-11-29T14:20:00",
+   "seed": true,
+   "stats": {
+    "runs": 0,
+    "ok": 0,
+    "fail": 0,
+    "consec_fail": 0,
+    "since_change": {
+     "runs": 0,
+     "ok": 0
+    }
+   },
+   "history": []
   }
  }
 }

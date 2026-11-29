@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-29T14:49:29",
+ "updated": "2026-11-29T14:51:37",
  "skills": {
   "move_object": {
    "name": "move_object",
@@ -302,17 +302,17 @@
      "args": {}
     }
    ],
-   "status": "candidate",
+   "status": "trusted",
    "created": "2026-11-29T14:20:00",
    "seed": true,
    "stats": {
-    "runs": 4,
-    "ok": 3,
+    "runs": 5,
+    "ok": 4,
     "fail": 1,
     "consec_fail": 0,
     "since_change": {
-     "runs": 4,
-     "ok": 3
+     "runs": 0,
+     "ok": 0
     }
    },
    "history": [
@@ -345,6 +345,18 @@
      "event": "run",
      "ok": true,
      "detail": null
+    },
+    {
+     "ts": "2026-11-29T14:51:37",
+     "event": "run",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "ts": "2026-11-29T14:51:37",
+     "event": "auto-promoted",
+     "status": "trusted",
+     "reason": "4/5 ok"
     }
    ]
   }

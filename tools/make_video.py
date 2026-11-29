@@ -16,14 +16,14 @@ OUT_DIR = os.path.join(HERE, "captures", "video")
 
 SEGMENTS = [  # folder, cam, start s, duration s, caption, audio ('clip' | 'drums112' | 'silent')
     ("20261129_143827_calib_touch2", "cam3", 0.5, 6.5, "New venue, no tape measure: it finds the table by touch", "clip"),
-    ("20261129_143827_calib_touch2", "cam3", 30.5, 5.5, "Contact = position lag + load spike  ->  0.5 mm table plane", "clip"),
-    ("20261129_142447_ladder1", "cam3", 0.0, 7.0, "An LLM asks for a known task: run it at the top level", "clip"),
-    ("20261129_142447_ladder1", "cam3", 66.5, 6.5, "Missed -> self-healing: look again, try another grip", "clip"),
+    ("20261129_143827_calib_touch2", "cam3", 30.5, 5.0, "Contact = position lag + load spike  ->  0.5 mm table plane", "clip"),
+    ("20261129_142447_ladder1", "cam3", 0.0, 6.0, "An LLM asks for a known task: try the top level first", "clip"),
+    ("20261129_142447_ladder1", "cam3", 66.5, 5.5, "Missed -> self-healing: look again, try another grip", "clip"),
     ("20261129_142447_ladder1", "cam3", 254.5, 6.5, "Task failed -> drop down a level, step by step", "clip"),
-    ("20261129_142447_ladder1", "cam3", 380.5, 9.0, "Scored by cameras + sensors, not the LLM - and remembered", "clip"),
-    ("20261129_144201_ladder2", "cam3", 0.0, 4.0, "Next time: the same task...", "clip"),
-    ("20261129_144201_ladder2", "cam3", 52.0, 6.0, "...solved at the top level, first try", "clip"),
-    ("20261129_135521_dance2", "cam3", 20.0, 9.0, "It hears the beat in a loud hall (bass band) and dances to it", "drums112"),
+    ("20261129_142447_ladder1", "cam3", 380.5, 7.0, "Scored by cameras + sensors, not the LLM - and remembered", "clip"),
+    ("20261129_144201_ladder2", "cam3", 52.0, 5.0, "Next time: solved at the top level, first try", "clip"),
+    ("20261129_145200_victory", "cam3", 0.2, 9.0, "4 of 5 real runs succeed -> promoted to a trusted skill", "clip"),
+    ("20261129_135521_dance2", "cam3", 21.0, 5.0, "It even hears the beat in a loud hall, and dances to it", "drums112"),
 ]
 TITLE = ("LLM improvisations  ->  verified, repeatable robot skills",
          "self-calibrating harness  |  tool levels L0-L2  |  promote on success, fall back on failure  |  Hebbian RUA")

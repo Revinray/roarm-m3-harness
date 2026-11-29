@@ -1,0 +1,1 @@
+{"ok": true, "task": "move_cube", "solved_at_level": 2, "ladder": [{"level": 2, "tool": "move_cube", "ok": true, "error": null}], "status": "trusted", "stats": {"runs": 5, "ok": 4, "fail": 1, "consec_fail": 0, "since_change": {"runs": 0, "ok": 0}}, "status_change": "trusted"}

@@ -93,7 +93,7 @@ that the LLM-written programs teach. The LLM stays the teacher. It never becomes
 | Level | Status |
 |---|---|
 | lv1: LLM-callable, parameterised smooth actions (wave, point, dance) | Built and run on the arm |
-| lv2: self-healing trials scored by fixed code, skill promotion | Self-healing retries and the fall-down ladder run on the arm; promotion logic built, `move_cube` reached 3/4 (promotes at 4/5) |
+| lv2: self-healing trials scored by fixed code, skill promotion | Self-healing retries and the fall-down ladder run on the arm; promotion happened on the real arm: `move_cube` went candidate -> **trusted** at 4/5 real runs (14:52, logged in skill_library.json and logs/promo_3.json) |
 | lv3: learned policy trained from the logged trials | Next step. Data is being collected now |
 
 ---

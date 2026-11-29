@@ -15,7 +15,8 @@ Webcam audio is not used (the hall is too loud).
 | `20261129_143827_calib_touch2` | **New venue: the arm feels for the table** at 4 points (contact by load and position lag), narrated | ✅ cam3 | ⭐ self-setup |
 | `20261129_142447_ladder1` (~7.5 min) | **The ladder**: L2 `move_cube` fails at the pick, *"Dropping down a level"*, L1 retries: *"Missed. Looking again, and trying a new grip"*, *"Got it, on try 2. I will remember that grip"*, place, verify: *"Recovered by going step by step"* | ✅ all cams | ⭐ the core loop: cut to the key moments |
 | `20261129_144201_ladder2` (~2 min) | Same task, now **solved straight at level 3 on the first try** | ✅ cam3 | ⭐ "next time it starts at the top" |
-| `20261129_144439_promotion` | Three more `move_cube` runs; aims to show `move_cube` reaching *trusted* | (mux after it ends) | ⭐ if it promotes |
+| `20261129_144439_promotion` | Three more `move_cube` runs, all solved at the top level; the third one **promotes `move_cube` to trusted (4/5)** | ✅ cam3 | ⭐ the payoff |
+| `20261129_145200_victory` | *"I have learned move cube! It is now a trusted skill."* then sway, clap, bow | ✅ cam3 | ⭐ ending |
 | `20261129_143634_nightlight` | LED on, points at cube B, "There it is" (hall lights were on, so the effect is subtle) | ✅ cam3 | optional |
 | `20261129_135858_sonnet_cube` (~7 min) | A Claude agent drives: narrates, picks, retries, **honestly reports failure** after checking sensors | none | B-roll |
 | `20261129_134459_dance` | Dance at the wrong tempo (before the bass-band hearing fix) | none | B-roll |
@@ -27,6 +28,8 @@ pick_fail, run_task_start …) so you can jump to them in the editor.
 Stills for the deck: `captures/cams/picked_B.jpg` (first autonomous pick), `captures/cams/hov_both.jpg` (jaws
 aligned from two cameras), `captures/cams/stickers.jpg` (pink jaw markers), `captures/cubes/wand_*` (held-cube
 calibration frames).
+
+**Draft cut already built:** `captures/video/draft.mp4` (59.5 s, captions + clean audio) by `python3 tools/make_video.py`; edit SEGMENTS in that file to re-cut.
 
 ## Suggested 60 s cut
 1. **0–8 s:** new venue, the arm feels the table (`calib_touch2`): "No tape measure: it calibrates itself by touch."

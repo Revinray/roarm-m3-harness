@@ -93,7 +93,7 @@ that the LLM-written programs teach. The LLM stays the teacher. It never becomes
 | Level | Status |
 |---|---|
 | lv1: LLM-callable, parameterised smooth actions (wave, point, dance) | Built and run on the arm |
-| lv2: self-healing trials scored by fixed code, skill promotion | Self-healing retries and the fall-down ladder run on the arm; promotion happened on the real arm: `move_cube` went candidate -> **trusted** at 4/5 real runs (14:52, logged in skill_library.json and logs/promo_3.json) |
+| lv2: self-healing trials scored by fixed code, skill promotion | Retries and the fall-down ladder ran on the arm. **No valid promotion yet:** `move_cube` was promoted at 14:52 by a gate that ignored placement; rescored it is 2/5 (lift 5/5, placed within 30 mm 2/5), so it was put back to candidate and the gate now requires placement |
 | lv3: learned policy trained from the logged trials | Next step. Data is being collected now |
 
 ---
@@ -112,7 +112,7 @@ Add a terminal overlay showing Gemini's tool calls.
 | 0:32-0:40 | Self-healing re-grasp: a miss, a re-locate, then a successful lift | "Fixed code scores every attempt and remembers the offset that worked." |
 | 0:40-0:48 | Beat plays on the speaker, `listen` reports the BPM, the arm dances | "It hears the tempo and dances to it, using its own measured servo timing." |
 | 0:48-0:53 | Lights down, gripper LED lights up the cube | "Night light: it lights what it looks at." |
-| 0:53-1:00 | `practice` results in the terminal, the skill status changes to *trusted* | "Three successes and the improvisation becomes a trusted skill. The logged attempts are the training data for what's next." |
+| 0:53-1:00 | Close; dance bloopers | Do not show *trusted*: no skill has passed the corrected gate yet |
 
 Only show shots we actually record. If the skill-promotion moment is not captured live, show the
 `practice` / `list_skills` output from a real run rather than a mock-up.

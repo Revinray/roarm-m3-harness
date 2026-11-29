@@ -295,6 +295,9 @@
      "args": {
       "x": "{x}",
       "y": "{y}"
+     },
+     "expect": {
+      "placed_ok": true
      }
     },
     {
@@ -302,13 +305,13 @@
      "args": {}
     }
    ],
-   "status": "trusted",
+   "status": "candidate",
    "created": "2026-11-29T14:20:00",
    "seed": true,
    "stats": {
     "runs": 5,
-    "ok": 4,
-    "fail": 1,
+    "ok": 2,
+    "fail": 3,
     "consec_fail": 0,
     "since_change": {
      "runs": 0,
@@ -357,6 +360,12 @@
      "event": "auto-promoted",
      "status": "trusted",
      "reason": "4/5 ok"
+    },
+    {
+     "ts": "2026-11-29T15:10:00",
+     "event": "promotion revoked",
+     "status": "candidate",
+     "reason": "gate ignored placed_ok; rescored from logs/server_calls.jsonl: 2/5 runs placed within 30 mm; record restarted"
     }
    ]
   }

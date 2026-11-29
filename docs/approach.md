@@ -117,5 +117,5 @@ Operator-only tools (save_pose, teach_pose) are blocked over HTTP.
 | Gemini 4 Carbon via the Hebbian RUA SDK | ✅ full task on the twin (mock); adapts on the real arm |
 | Cube pick on the real arm | ⚠️ first autonomous picks working (6 in a row in one direct test session; 5/10 lifted across today's logged server calls, often via retries); later misses when the cube's rotation changed, addressed with a yaw-aligned wrist roll whose direction is learned. Reliability improving via self-healing retries; the crocodile jaw (wedges the cube out, dips when opened) is the main limit |
 | Not learned yet | Control-rate motor control is fixed code; the skill library and parameters learn. lv3 learned policy is future work |
-| Skill promotion on the real arm | ✅ `move_cube` promoted candidate -> trusted after 4/5 real runs (14:52) |
+| Skill promotion on the real arm | ⚠️ not yet valid: the 14:52 promotion of `move_cube` used a gate that ignored placement. Rescored: 5/5 lifted, 2/5 placed within 30 mm. Put back to candidate; the gate now requires `placed_ok` |
 | Next | Visual servo for grasping (jaw and cube in the same camera image), residual checks in every skill result |

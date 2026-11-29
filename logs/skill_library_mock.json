@@ -221,6 +221,9 @@
      "args": {
       "x": "{x}",
       "y": "{y}"
+     },
+     "expect": {
+      "placed_ok": true
      }
     },
     {

@@ -72,7 +72,7 @@ def s_time(t, d):
         y = 240 + i * 165; u = ease((t - .5 - i * 1.6) / 1.6); v = secs * u
         text(im, l, 130, y + 55, 1, FG); cv2.rectangle(im, (230, y), (230 + int(full * v / 459), y + 80), c, -1)
         if u > 0: text(im, f"{int(v) // 60}:{int(v) % 60:02d}", 270 + int(full * v / 459) if i else 620, y + 55, 1.2, FG if i else (20, 20, 20), 2, bool(not i))
-    text(im, "to run the same task, two real runs (start and target positions differ)", W / 2, 655, .72, DIM); return im
+    text(im, "two real runs sent by script; start and target positions differ", W / 2, 655, .72, DIM); return im
 def s_score(t, d):
     im = blank(); text(im, "And the score stays honest.", W / 2, 100, 1.2)
     for r, (l, n, y) in enumerate((("lifted", 5, 240), ("placed within 3 cm", 2, 380))):
@@ -89,7 +89,7 @@ def s_end(t, d):
         if t > i * .75: text(im, s, W / 2, 250 + i * 95, 1.7, (FG, FG, OK)[i])
     if t > 2.4: text(im, "A self-teaching harness for LLM-driven robots, on Hebbian RUA", W / 2, 610, .85, DIM)
     return im
-SC = [("We asked an L L M to pick up a cube. It missed.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 50, 7)], "Gemini driving the arm through Hebbian RUA (real run)"), 4.8),
+SC = [("We asked an L L M to pick up a cube. It missed.", footage([Clip("20261129_150906_gemini_rua", "cam3", CR3, 50, 7)], "Real run today: Gemini via Hebbian RUA, harness on"), 4.8),
  ("Language models can improvise with robots. But every try is slow, and nothing is kept.", s_problem, 6),
  ("So, we built a loop. The model plans. The arm tries. Ordinary code measures what really happened, and keeps what works.", s_loop, 8.5),
  ("In a new room, it feels for the table itself.", footage([Clip(CAL, "cam3", CR3, 8, 4), Clip(CAL, "cam3", CR3, 40, 4)], "New room: it finds the table by touch"), 4),

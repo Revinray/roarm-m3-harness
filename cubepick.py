@@ -123,7 +123,7 @@ def _jaw_drop(w):
     th = math.asin(min(0.99, w / JAW_LEN_MM)); return JAW_LEN_MM * (1 - math.cos(th))
 
 
-HELD_OFF_RT = (10.0, 6.0)   # MEASURED at the venue (cube_wand + set-down test): held cube centre = tip + 10 mm radial, +6 mm tangential
+HELD_OFF_RT = (20.0, -22.0)  # VENUE, tuned by hover photos 2026-11-29 ~12:50: tip = cube centre - 20 mm radial, +22 mm tangential (cube centre = tip + (20, -22) in the radial frame)
 OPEN_GRASP_MM = 45.0        # moving jaw dips ~16 mm at this opening
 GRASP_TIP_UP_MM = 17.0      # tip height above the table at grasp (jaw tips ~1 mm above the table)
 
@@ -133,7 +133,7 @@ def _tip_for_centre(cx, cy):
     return cx - (math.cos(b) * r - math.sin(b) * t), cy - (math.sin(b) * r + math.cos(b) * t)
 
 
-def pick_cube(letter="A"):
+def _pick_once(letter="A"):
     loc = find(letter)
     if not loc.get("ok"):
         return loc
@@ -159,34 +159,60 @@ def pick_cube(letter="A"):
             "width_mm_est": g.get("width_mm_est"), "find": loc}
 
 
+RETRY_T = (-22.0, -10.0, -34.0, -16.0)   # self-healing: tangential offsets to try in turn (re-finding the cube each time)
+
+
+def pick_cube(letter="A", tries=4):
+    """Pick with self-healing retries: after a miss, re-locate the cube and try the next tangential offset.
+    Remembers the offset that worked (logs/grasp_offset.json) and starts from it next time."""
+    import json as _j
+    p = os.path.join(HERE, "logs", "grasp_offset.json")
+    order = list(RETRY_T)
+    try:
+        best = _j.load(open(p))["t"]; order = [best] + [t for t in order if t != best]
+    except Exception:
+        pass
+    global HELD_OFF_RT
+    attempts = []
+    for t in order[:tries]:
+        HELD_OFF_RT = (HELD_OFF_RT[0], t)
+        r = _pick_once(letter)
+        attempts.append({"t": t, "lifted": r.get("lifted"), "holding": r.get("holding"), "cube_xy": r.get("cube_xy")})
+        if r.get("lifted"):
+            _j.dump({"t": t, "r": HELD_OFF_RT[0], "time": time.strftime("%H:%M:%S")}, open(p, "w"))
+            r["attempts"] = attempts
+            return r
+        if not r.get("ok", True) and "not visible" in str(r.get("error", "")):
+            break
+        S._open_to(R.g_for_width(OPEN_GRASP_MM))
+    r["attempts"] = attempts
+    return r
+
+
 def place_cube(x=None, y=None, on=None):
-    """Set the held cube down at (x, y), or on top of cube `on` (stack). Opens only when resting, then lifts away."""
-    stack = 0
-    tx_, ty_ = x, y
+    """Set the held cube down with its centre at table (x, y) mm, or stack it on cube `on`. Lowers until the cube
+    is (about) resting, opens wide, lifts away, then checks where the cameras see it."""
+    stack = 0.0
     if on:
         loc = find(on)
         if not loc.get("ok"):
             return loc
-        x, y = loc["xy"]; tx_, ty_ = x, y; stack = cubes.CUBE_MM
-        roll = _roll_for(x, y, loc["yaw_deg"])               # align with the cube below
-    else:
-        roll = GRASP_ROLL
-    roll = GRASP_ROLL                                         # keep the radial gap the cube was gripped with
-    u = np.array([x, y]) / math.hypot(x, y)
-    x, y = (np.array([x, y]) - (cubes.CUBE_MM / 2 + FIXED_CLEAR_MM) * u).tolist()   # tip = fixed jaw, inward of centre
-    tz = R.table_z(x, y)
-    S._rise_if_low()
-    _go_hover(x, y, tz + stack + cubes.CUBE_MM, roll)
+        x, y = loc["xy"]; stack = cubes.CUBE_MM
+    tx, ty = _tip_for_centre(float(x), float(y))
+    tz = R.table_z(tx, ty)
+    R.move_xyz(tx, ty, tz + stack + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
+    R.send({"T": 101, "joint": 5, "rad": GRASP_ROLL, "spd": 0, "acc": 10}, wait=0.8)
     with S._final_descent():
-        R.guarded_descent(x, y, tz + stack + _jaw_drop(34.0) + 4.0, A3, step=4.0, load_stop=110)
-    S._open_to(R.g_for_width(42.0))                           # small opening: the moving jaw dips as it opens
+        d = R.guarded_descent(tx, ty, tz + stack + 8.0, 3.0, step=4.0, load_stop=90)
+    S._open_to(R.g_for_width(60))
     time.sleep(0.3)
     with R.grasp_mode():
-        R.move_xyz(x, y, tz + stack + cubes.CUBE_MM + HOVER_MM, a3=A3, verbose=False)
-    HELD["cube"] = None
-    seen = cubes.find_cubes(cubes.preferred_cams())["cubes"]
-    near = {k: c["xy_mm"] for k, c in seen.items() if math.hypot(c["xy_mm"][0] - tx_, c["xy_mm"][1] - ty_) < 30}
-    return {"ok": True, "placed_at": [round(tx_, 1), round(ty_, 1)], "stacked_on": on, "cubes_seen_there": near}
+        R.move_xyz(tx, ty, tz + stack + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
+    held, HELD["cube"] = HELD["cube"], None
+    seen = cubes.find_cubes()["cubes"]
+    near = {k: c["xy_mm"] for k, c in seen.items() if math.hypot(c["xy_mm"][0] - x, c["xy_mm"][1] - y) < 30}
+    return {"ok": True, "placed_at": [round(float(x), 1), round(float(y), 1)], "stacked_on": on, "descent": d,
+            "cubes_seen_there": near, "placed_ok": bool(near)}
 
 
 if __name__ == "__main__":

@@ -56,7 +56,7 @@ async def main() -> int:
     ap.add_argument("instruction", nargs="?", default="pick up the teal box and put it on the drop spot")
     ap.add_argument("--roarm-url", default=os.environ.get("ROARM_URL", "http://127.0.0.1:8765"))
     ap.add_argument("--model", default=os.environ.get("GEMINI_MODEL"))
-    ap.add_argument("--max-turns", type=int, default=12)
+    ap.add_argument("--max-turns", type=int, default=60)
     ap.add_argument("--list-models", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="stop before the first Gemini request")
     ap.add_argument("--stub", action="store_true", help="scripted LLM replies; refuses a non-mock server")

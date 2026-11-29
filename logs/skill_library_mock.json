@@ -1,0 +1,184 @@
+{
+ "version": 1,
+ "updated": "2026-11-29T12:27:28",
+ "skills": {
+  "move_object": {
+   "name": "move_object",
+   "description": "Move an object from a taught pick pose to a taught place pose: locate it (advisory), check the scene (advisory), pick (must report holding), place, home.",
+   "level": 2,
+   "params": {
+    "object": {
+     "type": "string",
+     "description": "object name for the detector",
+     "default": "teal mints box"
+    },
+    "pick_from": {
+     "type": "string",
+     "description": "taught pick pose name",
+     "default": "pick_spot"
+    },
+    "to": {
+     "type": "string",
+     "description": "taught place pose name",
+     "default": "drop_spot"
+    }
+   },
+   "steps": [
+    {
+     "tool": "locate",
+     "args": {
+      "object": "{object}"
+     },
+     "save_as": "loc",
+     "if_ok_false": "continue"
+    },
+    {
+     "tool": "check_scene",
+     "args": {
+      "name": "{pick_from}"
+     },
+     "if_ok_false": "continue"
+    },
+    {
+     "tool": "pick",
+     "args": {
+      "name": "{pick_from}"
+     },
+     "expect": {
+      "holding": true
+     }
+    },
+    {
+     "tool": "place",
+     "args": {
+      "name": "{to}"
+     }
+    },
+    {
+     "tool": "home",
+     "args": {}
+    }
+   ],
+   "status": "candidate",
+   "created": "2026-11-29T12:27:28",
+   "seed": true,
+   "stats": {
+    "runs": 0,
+    "ok": 0,
+    "fail": 0,
+    "consec_fail": 0,
+    "since_change": {
+     "runs": 0,
+     "ok": 0
+    }
+   },
+   "history": [
+    {
+     "ts": "2026-11-29T12:27:28",
+     "event": "seeded",
+     "level": 2
+    }
+   ]
+  },
+  "show_and_dance": {
+   "name": "show_and_dance",
+   "description": "Present the gripper to the audience, dance a preset choreography, return home.",
+   "level": 2,
+   "params": {
+    "preset": {
+     "type": "string",
+     "description": "dance preset name (see motion_dance)",
+     "default": "happy"
+    }
+   },
+   "steps": [
+    {
+     "tool": "motion_present",
+     "args": {}
+    },
+    {
+     "tool": "motion_dance",
+     "args": {
+      "spec": "{preset}"
+     }
+    },
+    {
+     "tool": "home",
+     "args": {}
+    }
+   ],
+   "status": "candidate",
+   "created": "2026-11-29T12:27:28",
+   "seed": true,
+   "stats": {
+    "runs": 0,
+    "ok": 0,
+    "fail": 0,
+    "consec_fail": 0,
+    "since_change": {
+     "runs": 0,
+     "ok": 0
+    }
+   },
+   "history": [
+    {
+     "ts": "2026-11-29T12:27:28",
+     "event": "seeded",
+     "level": 2
+    }
+   ]
+  },
+  "inspect_table": {
+   "name": "inspect_table",
+   "description": "Survey the table: detect the listed objects (front+side cameras) then grab a picture.",
+   "level": 2,
+   "params": {
+    "objects": {
+     "type": "string",
+     "description": "comma-separated object names",
+     "default": "teal box, cube, cup, pen, bottle, phone"
+    },
+    "camera": {
+     "type": "string",
+     "description": "camera for the picture",
+     "default": "front"
+    }
+   },
+   "steps": [
+    {
+     "tool": "scan_table",
+     "args": {
+      "objects": "{objects}"
+     },
+     "save_as": "scan"
+    },
+    {
+     "tool": "look",
+     "args": {
+      "camera": "{camera}"
+     }
+    }
+   ],
+   "status": "candidate",
+   "created": "2026-11-29T12:27:28",
+   "seed": true,
+   "stats": {
+    "runs": 0,
+    "ok": 0,
+    "fail": 0,
+    "consec_fail": 0,
+    "since_change": {
+     "runs": 0,
+     "ok": 0
+    }
+   },
+   "history": [
+    {
+     "ts": "2026-11-29T12:27:28",
+     "event": "seeded",
+     "level": 2
+    }
+   ]
+  }
+ }
+}

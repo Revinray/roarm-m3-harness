@@ -715,11 +715,13 @@ def find_cubes():
     return {"cubes": r["cubes"], "visible": sorted(r["cubes"]), "path": p, "posix_path": p}
 
 @_wrap
-def pick_cube(cube="A"):
-    """Pick printed cube 'A', 'B' or 'C' wherever it is: fixed-camera fix, wrist-camera refine, jaws squared to
-    its faces, grip, lift, then checks it left the table. Reports lifted/holding."""
+def pick_cube(cube="A", ask_help=True):
+    """Pick printed cube 'A', 'B' or 'C' wherever it is (cameras find it, self-healing retries re-locate it and
+    try another grip, remembering what worked). Reports lifted/holding and every attempt. If all retries miss and
+    ask_help is true it asks a person out loud and tries once more; pass ask_help=false to handle failure yourself
+    (e.g. with ask_for_help or a different plan)."""
     import cubepick
-    return cubepick.pick_cube(str(cube).upper())
+    return cubepick.pick_cube(str(cube).upper(), ask_help=str(ask_help).lower() not in ("false", "0", "no"))
 
 @_wrap
 def place_cube(x=None, y=None, on=None):
@@ -727,9 +729,33 @@ def place_cube(x=None, y=None, on=None):
     import cubepick
     return cubepick.place_cube(None if x is None else float(x), None if y is None else float(y), on=(str(on).upper() if on else None))
 
+@_wrap
+def ask_for_help(request="Could someone help me?", wait_s=20):
+    """Ask a nearby person for help OUT LOUD (e.g. 'Could someone stand cube B upright?'), wait `wait_s` seconds,
+    then compare the cubes the cameras see before vs after, so you know whether the help happened. Use it when
+    a skill keeps failing for a physical reason you cannot fix (object out of reach, fallen over, stuck)."""
+    import cubes
+    try:
+        before = {k: v["xy_mm"] for k, v in cubes.find_cubes()["cubes"].items()}
+    except Exception:
+        before = {}
+    say(str(request)[:200])
+    time.sleep(max(3.0, min(60.0, float(wait_s))))
+    try:
+        after = {k: v["xy_mm"] for k, v in cubes.find_cubes()["cubes"].items()}
+    except Exception:
+        after = {}
+    moved = {k: [before.get(k), after.get(k)] for k in set(before) | set(after)
+             if k not in before or k not in after or ((before[k][0] - after[k][0]) ** 2 + (before[k][1] - after[k][1]) ** 2) ** 0.5 > 15}
+    open(os.path.join(HERE, "logs", "help_requests.jsonl"), "a").write(json.dumps(
+        {"time": time.strftime("%F %T"), "request": request, "changed": moved}) + "\n")
+    if moved:
+        say("Thank you!")
+    return {"asked": request, "waited_s": wait_s, "scene_changed": bool(moved), "changes": moved, "cubes_now": after}
+
 SKILLS = {f.__name__: f for f in (cameras, listen, say, light, light_up, rest, locate, detect, scan_table, status, home, list_poses, save_pose, goto, gripper, pick, place, look, find_color,
                                   check_scene, camera_poses, point_at_camera, adjust_camera_pose, locate_cameras,
-                                  find_cubes, pick_cube, place_cube)}
+                                  find_cubes, pick_cube, place_cube, ask_for_help)}
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "teach_pose":

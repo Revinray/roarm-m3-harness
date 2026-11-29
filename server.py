@@ -125,6 +125,43 @@ def _png(path, w=320, h=240, box=(110, 80, 100, 80)):
                 + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
 
 
+# ---------------------------------------------------------------- narration (ROARM_NARRATE=1): the arm says what it does
+NARRATE = os.environ.get("ROARM_NARRATE", "0") == "1"
+_LINES = {
+    "find_cubes": "Looking for the cubes.", "locate": "Looking for the {object}.", "detect": "Scanning the table.",
+    "scan_table": "Scanning the table.", "pick_cube": "Picking up cube {cube}.", "place_cube": "Setting the cube down.",
+    "pick": "Picking it up.", "place": "Putting it down.", "rest": "Going to rest.", "home": "Going home.",
+    "light_up": "Shining my light on the {object}.", "listen": "Listening.", "motion_dance": "Let's dance!",
+    "motion_wave": "Hello!", "greet_cameras": "Saying hello to the cameras.", "practice": "Practising {name}.",
+    "define_skill": "Learning a new skill: {name}.", "promote_skill": "Promoting {name}.",
+}
+
+
+def narrate(skill, args):
+    """Speak a short line for a skill call in the background (never blocks or fails the call)."""
+    if not NARRATE or skill == "say":
+        return
+    t = _LINES.get(skill)
+    if not t:
+        return
+    try:
+        line = t.format(**{k: str(v) for k, v in args.items()}) if "{" in t else t
+    except Exception:
+        line = t.split("{")[0].strip()
+    if skill == "place_cube" and args.get("on"):
+        line = f"Stacking it on cube {args['on']}."
+    elif skill == "place_cube" and "x" in args:
+        line = f"Setting it down at {round(float(args['x']))}, {round(float(args['y']))}."
+    import subprocess
+    vol = os.environ.get("ROARM_SAY_VOLUME", "40")
+    ps = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+          f"$s.Rate = 1; $s.Volume = {vol}; $s.Speak('{line.replace(chr(39), ' ')}')")
+    try:
+        subprocess.Popen(["powershell.exe", "-NoProfile", "-Command", ps], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+
 class MockSkills:
     """Plausible fake skills; never touches hardware. ROARM_MOCK_PICK_FAILS=N makes the first N picks miss."""
     CAMERA_NAMES = {"wrist": 1, "side": 2, "back": 3, "front": 4}
@@ -143,7 +180,7 @@ class MockSkills:
         for n in ("cameras", "locate", "detect", "scan_table", "status", "home", "list_poses", "save_pose", "goto",
                   "gripper", "pick", "place", "look", "find_color", "check_scene",
                   "camera_poses", "point_at_camera", "adjust_camera_pose", "locate_cameras", "say",
-                  "find_cubes", "pick_cube", "place_cube"):
+                  "find_cubes", "pick_cube", "place_cube", "ask_for_help"):
             def f(*a, _b=getattr(self, n), **k):
                 try: return _b(*a, **k)
                 except Exception as e: return {"ok": False, "error": f"{type(e).__name__}: {e}"}
@@ -157,6 +194,8 @@ class MockSkills:
     def find_cubes(self):
         return {"ok": True, "cubes": {k: {"xy_mm": v, "yaw_deg": 0.0} for k, v in self.CUBES.items() if k != self.holding},
                 "visible": sorted(k for k in self.CUBES if k != self.holding), "mock": True}
+    def ask_for_help(self, request="Could someone help me?", wait_s=20):
+        return {"ok": True, "asked": request, "scene_changed": False, "changes": {}, "mock": True}
     def pick_cube(self, cube="A"):
         cube = str(cube).upper()
         if cube not in self.CUBES: return {"ok": False, "error": f"no cube {cube}"}
@@ -312,6 +351,8 @@ class Dispatcher:
     def call(self, skill, args=None, client=""):
         args = dict(args or {})
         t0 = time.time()
+        if not self.dry and skill in self.params and not self.ops.get(skill):
+            narrate(skill, args)
         mfn = self._motion(skill)
         if skill not in self.params:
             res = {"ok": False, "error": f"unknown skill '{skill}'", "known": list(self.params)}

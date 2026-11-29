@@ -162,8 +162,8 @@ def _pick_once(letter="A", k=None):
         R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
     st = R.status()
     seen = cubes.find_cubes()["cubes"].get(letter)
-    on_table = bool(seen and math.hypot(seen["xy_mm"][0] - cx, seen["xy_mm"][1] - cy) < 25)
-    holding = bool(g.get("holding")) and st["g"] < 3.05
+    on_table = bool(seen and math.hypot(seen["xy_mm"][0] - cx, seen["xy_mm"][1] - cy) < 60)   # a PUSHED cube moves 20-30 mm: still on the table
+    holding = bool(g.get("holding")) and st["g"] < 2.85   # >= ~20 mm open: a cube, not a pinched edge (2.99 = false positive)
     lifted = holding and not on_table
     HELD["cube"] = letter if lifted else None
     return {"ok": True, "cube": letter, "lifted": lifted, "holding": holding, "still_on_table": on_table,
@@ -174,14 +174,15 @@ def _pick_once(letter="A", k=None):
 RETRY_T = (8.0, 0.0)   # self-healing: tangential offsets to try in turn (re-finding the cube each time)
 
 
-def pick_cube(letter="A", tries=4):
+def pick_cube(letter="A", tries=4, ask_help=None):
     """Pick with self-healing retries: after a miss, re-locate the cube and try the next tangential offset.
     Remembers the offset that worked (logs/grasp_offset.json) and starts from it next time."""
     import json as _j
     p = os.path.join(HERE, "logs", "grasp_offset.json")
-    order = [(t, k) for t in RETRY_T for k in (1.0, -1.0)]
+    # fixed radial roll first (6/6 at the venue), then yaw-matched rolls in both directions (0/8 when tried first)
+    order = [(8.0, None), (0.0, None), (8.0, 1.0), (8.0, -1.0)]
     try:
-        bb = _j.load(open(p)); best = (bb["t"], bb.get("k", 1.0)); order = [best] + [o for o in order if o != best]
+        bb = _j.load(open(p)); best = (bb["t"], bb.get("k")); order = [best] + [o for o in order if o != best]
     except Exception:
         pass
     global HELD_OFF_RT
@@ -192,14 +193,38 @@ def pick_cube(letter="A", tries=4):
         attempts.append({"t": t, "k": k, "lifted": r.get("lifted"), "holding": r.get("holding"), "cube_xy": r.get("cube_xy"),
                          "yaw": (r.get("find") or {}).get("yaw_deg")})
         if r.get("lifted"):
+            if os.environ.get("ROARM_NARRATE") == "1" and len(attempts) > 1:
+                try:
+                    S.say(f"Got it, on try {len(attempts)}. I will remember that grip.")
+                except Exception:
+                    pass
             _j.dump({"t": t, "k": k, "r": HELD_OFF_RT[0], "time": time.strftime("%H:%M:%S")}, open(p, "w"))
             r["attempts"] = attempts
             return r
         if not r.get("ok", True) and "not visible" in str(r.get("error", "")):
             break
+        if os.environ.get("ROARM_NARRATE") == "1":
+            try:
+                S.say("Missed. Looking again, and trying a new grip.")
+            except Exception:
+                pass
         S._open_to(R.g_for_width(OPEN_GRASP_MM))
     r["attempts"] = attempts
+    # escalation: self-healing ran out -> ask a person, check the scene changed, one more try
+    if not r.get("lifted") and (ASK_HELP if ask_help is None else ask_help) and r.get("ok", True):
+        h = S.ask_for_help(f"I keep missing cube {letter}. Could someone stand it upright, a hand's width in front of me?", 20)
+        r["asked_for_help"] = {k: h.get(k) for k in ("scene_changed", "changes")}
+        if h.get("scene_changed"):
+            r2 = _pick_once(letter, order[0][1])
+            r2["attempts"] = attempts + [{"after_help": True, "lifted": r2.get("lifted")}]
+            r2["asked_for_help"] = r["asked_for_help"]
+            if r2.get("lifted"):
+                HELD["cube"] = letter
+            return r2
     return r
+
+
+ASK_HELP = os.environ.get("ROARM_ASK_HELP", "1") == "1"
 
 
 def place_cube(x=None, y=None, on=None):
@@ -308,8 +333,8 @@ def servo_pick(letter="B", iters=4, gain=0.8, tol=3.0):
     st = R.status()
     seen = cubes.find_cubes()["cubes"].get(letter)
     cx, cy = loc["xy"]
-    on_table = bool(seen and math.hypot(seen["xy_mm"][0] - cx, seen["xy_mm"][1] - cy) < 25)
-    holding = bool(g.get("holding")) and st["g"] < 3.05
+    on_table = bool(seen and math.hypot(seen["xy_mm"][0] - cx, seen["xy_mm"][1] - cy) < 60)   # a PUSHED cube moves 20-30 mm: still on the table
+    holding = bool(g.get("holding")) and st["g"] < 2.85   # >= ~20 mm open: a cube, not a pinched edge (2.99 = false positive)
     return {"ok": True, "cube": letter, "lifted": holding and not on_table, "holding": holding, "still_on_table": on_table,
             "servo": log, "descent": dsc, "g": round(st["g"], 3), "width_mm_est": g.get("width_mm_est")}
 

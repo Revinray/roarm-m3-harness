@@ -29,7 +29,7 @@ better one. Six real examples from our log:
 | **Camera calibration** | Find the gripper tip by image differencing | In the busy venue, people walking behind the table fooled it. Methods disagreed by up to **300 px** | The gripper carries a printed ArUco cube to known spots, and every camera reads the tags | **0.86 mm rms** across 2 cameras |
 | **Hearing music** | Record from the mics while playing a test beat | The mics looked deaf. Recording was stopping playback | Pre-create the audio, play it in a separate process, record at the same time | Heard **110, 100 and 120 BPM** correctly, then danced to it |
 | **Holding a cube** | Square grip across two faces | The crocodile jaw wedges the cube out | Diagonal corner grip, firmer squeeze, rubber bands on the jaws | Cube holds much better through the lift |
-| **Picking** | One camera to find the cube | One camera is blind along its line of sight | Two-camera alignment plus self-healing retries that remember the offset that worked | **6/6 first-try picks** in one session. Later misses when cube rotation changed led to a yaw-aligned wrist roll with a learned direction |
+| **Picking** | One camera to find the cube | One camera is blind along its line of sight | Two-camera alignment plus self-healing retries that remember the offset that worked | 6 first-try picks in a row in one direct test session; across today's logged server calls **5 of 10 picks lifted**, 3 of them via self-healing retries |
 | **Dancing** | Stream small joint steps on the beat | "It barely moved": joints reached less than half the planned swing | Measure servo dynamics (**0.25 s + 0.9 s/rad** to settle), send IK endpoint keyframes slightly early | **83-96%** measured reach on the main joints |
 
 The pattern is the point. None of these fixes came from a datasheet. Each came from a measured failure, a new
@@ -43,12 +43,12 @@ the next level (see Roadmap).
 
 ## It sets itself up at a new venue in about 20 minutes
 
-No tape measure and no hand calibration. This happened at the hackathon venue today:
+No tape measure and no hand-measured calibration (an operator only hands the arm the calibration cube). This happened at the hackathon venue today:
 
 1. **Connect.** Find the serial port, check 12 V, enable torque without a jump.
 2. **Table by touch.** Guarded touch probes find the table plane (0.55 mm rms at the venue).
 3. **Cameras.** The gripper carries the ArUco cube to known spots, and both cameras calibrate from it
-   (0.86 mm rms). The two cameras then agree on a resting cube's position within about 8 mm.
+   (0.86 mm rms fit residual, in-sample). In use, the two cameras agree on a resting cube's position within roughly 7-20 mm.
 
 `./bootstrap all` runs these steps and archives the previous setup, so the venue setup can be repeated and
 rolled back.
@@ -62,6 +62,8 @@ rolled back.
   never invented a coordinate. We have not yet recorded a full end-to-end Gemini cube task via the RUA SDK on the real arm.
 - **Earlier real-arm runs (2026-11-28):** LLM-driven pick-and-place of a box from a plain-language instruction,
   including one run driven by Gemini 4 Neon. See the results table in the [README](../README.md).
+
+Task success today = pick lifted + place executed; placement accuracy is reported separately (often 20-40 mm off, and `placed_ok` can be false while the task passes). Tightening that gate is next.
 
 Picking status, honestly: **the first autonomous picks work, and reliability is improving through
 self-healing.** The crocodile jaw is the main limit.
@@ -91,7 +93,7 @@ that the LLM-written programs teach. The LLM stays the teacher. It never becomes
 | Level | Status |
 |---|---|
 | lv1: LLM-callable, parameterised smooth actions (wave, point, dance) | Built and run on the arm |
-| lv2: self-healing trials scored by fixed code, skill promotion | Built and run on the arm |
+| lv2: self-healing trials scored by fixed code, skill promotion | Self-healing retries and the fall-down ladder run on the arm; promotion logic built, `move_cube` reached 3/4 (promotes at 4/5) |
 | lv3: learned policy trained from the logged trials | Next step. Data is being collected now |
 
 ---

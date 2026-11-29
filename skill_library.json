@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-29T14:47:04",
+ "updated": "2026-11-29T14:49:29",
  "skills": {
   "move_object": {
    "name": "move_object",
@@ -306,13 +306,13 @@
    "created": "2026-11-29T14:20:00",
    "seed": true,
    "stats": {
-    "runs": 3,
-    "ok": 2,
+    "runs": 4,
+    "ok": 3,
     "fail": 1,
     "consec_fail": 0,
     "since_change": {
-     "runs": 3,
-     "ok": 2
+     "runs": 4,
+     "ok": 3
     }
    },
    "history": [
@@ -336,6 +336,12 @@
     },
     {
      "ts": "2026-11-29T14:47:04",
+     "event": "run",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "ts": "2026-11-29T14:49:29",
      "event": "run",
      "ok": true,
      "detail": null

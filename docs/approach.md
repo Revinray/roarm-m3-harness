@@ -31,7 +31,7 @@ looking for pixels that changed between frames. In a busy hackathon room, people
 so the tip-finding methods disagreed by up to 300 px. We switched to a target the robot carries itself:
 the gripper holds a printed ArUco cube and sets it down at 10 known spots. Both cameras read the cube's
 tags at each spot. One tag offset shared by both cameras plus one homography per camera fit with
-**0.86 mm rms**. The front and back cameras then agree on a resting cube's position within about 8 mm.
+**0.86 mm rms** (in-sample fit residual, not independently validated). In use, the front and back cameras agree on a resting cube's position within roughly 7-20 mm.
 People moving in the background do not affect it, because tag detection ignores them.
 
 ## 2. A model of the arm, corrected by its sensors (the "twin")
@@ -112,9 +112,9 @@ Operator-only tools (save_pose, teach_pose) are blocked over HTTP.
 
 | | |
 |---|---|
-| Venue setup (table probes, held-cube camera calibration) | ✅ 0.55 mm table, 0.86 mm cameras |
+| Venue setup (table probes, held-cube camera calibration) | ✅ 0.55 mm table plane; cameras 0.86 mm fit residual, ~7-20 mm two-camera agreement |
 | Cube finding (2 cameras fused) | ✅ cameras agree within ~8 mm |
 | Gemini 4 Carbon via the Hebbian RUA SDK | ✅ full task on the twin (mock); adapts on the real arm |
-| Cube pick on the real arm | ⚠️ first autonomous picks working (6/6 first-try picks in one session); later misses when the cube's rotation changed, addressed with a yaw-aligned wrist roll whose direction is learned. Reliability improving via self-healing retries; the crocodile jaw (wedges the cube out, dips when opened) is the main limit |
+| Cube pick on the real arm | ⚠️ first autonomous picks working (6 in a row in one direct test session; 5/10 lifted across today's logged server calls, often via retries); later misses when the cube's rotation changed, addressed with a yaw-aligned wrist roll whose direction is learned. Reliability improving via self-healing retries; the crocodile jaw (wedges the cube out, dips when opened) is the main limit |
 | Not learned yet | Control-rate motor control is fixed code; the skill library and parameters learn. lv3 learned policy is future work |
 | Next | Visual servo for grasping (jaw and cube in the same camera image), residual checks in every skill result |

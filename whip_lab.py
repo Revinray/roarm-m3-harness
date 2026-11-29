@@ -65,11 +65,18 @@ def sweep():
 def run(n):
     import os, time; os.environ["ROARM_NARRATE"] = "1"; os.environ["ROARM_ASK_HELP"] = "0"
     import cubes, cubepick as CP, skills as S
-    full = cubes.find_cubes_tagplane; cubes.find_cubes = lambda *a, **k: full(["front"])
+    # both cameras: they agree to <10 mm again (17:26)
     st = R.status(); S._open_to(R.g_for_width(60)); time.sleep(.3)
     BP = json.load(open("logs/whip_best.json"))["best"]; T0 = BP["T"]; ACC = BP["acc"]
     best = None; T = T0; tr = .12 * T / .65
     for i in range(n):
+        for w in range(12):
+            c = cubes.find_cubes()["cubes"].get("B"); rad = c and math.hypot(*c["xy_mm"])
+            if rad and 165 < rad < 265: break
+            if w % 3 == 0: S.say("Could someone put the cube a hand's width in front of me, please?", volume=80)
+            time.sleep(6)
+        else: print(json.dumps({"trial": i + 1, "pick": False, "why": "cube not in reach"}), flush=True); continue
+        time.sleep(3)                                                  # hands clear
         S.say(f"Whip throw {i + 1}. Picking up the cube."); r = CP.pick_cube("B", ask_help=False); st = R.status()
         if not (r.get("lifted") and 1.6 < st["g"] < 2.85 and st["tG"] < -100): print(json.dumps({"trial": i + 1, "pick": False}), flush=True); continue
         S.say("Three. Two. One. Throw!", volume=70); log, ml = whip(T, tr, min(3.1, round(st["g"] + .3, 3)), st["r"], ACC); time.sleep(1.5)

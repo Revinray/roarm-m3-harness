@@ -144,6 +144,47 @@ def _diag_roll(cx, cy, yaw_deg, k):
     return max(R.ROLL_RANGE[0] + 0.1, min(R.ROLL_RANGE[1] - 0.1, GRASP_ROLL + math.radians(d) / k))
 
 
+FEEL_LOG = os.path.join(HERE, "logs", "grip_feel.jsonl"); SHIFT_FILE = os.path.join(HERE, "logs", "grip_shift.json")
+TOP_MM = 26.0               # contact this far above the table = a jaw on TOP of the 32 mm cube (user's observation 2026-11-29)
+
+
+def _cause(d, tz):
+    up = d["z"] - tz
+    return ("bottom", up) if d["reached"] else (("top" if up > TOP_MM else "edge"), up)
+
+
+def _descend_feeling(x, y, tz, roll):
+    """Sub-skill: lower the open jaws and react to what they FEEL. Jaw on top / caught on an edge -> rise a little, shift
+    sideways along the jaw gap and go down again at once (side that worked last time first). Max 3 descents."""
+    try: first = json.load(open(SHIFT_FILE))["sign"]
+    except Exception: first = -1.0
+    b = math.atan2(y, x); ax = b + (roll - GRASP_ROLL)                     # jaw-gap direction (radial at GRASP_ROLL)
+    feel = []; px, py = x, y
+    for n, sh in enumerate((0.0, first * 9.0, -first * 9.0)):
+        qx, qy = x + sh * math.cos(ax), y + sh * math.sin(ax)
+        if n:
+            with R.grasp_mode():
+                R.move_xyz(px, py, tz + cubes.CUBE_MM + 22, a3=3.0, verbose=False); R.move_xyz(qx, qy, tz + cubes.CUBE_MM + 22, a3=3.0, verbose=False)
+        with S._final_descent():
+            d = R.guarded_descent(qx, qy, tz + GRASP_TIP_UP_MM, 3.0, step=4.0, load_stop=110)
+        c, up = _cause(d, tz); px, py = qx, qy
+        feel.append({"shift": sh, "cause": c, "contact_up_mm": round(up, 1), "tip": [round(qx, 1), round(qy, 1)], "reason": d["reason"]})
+        if c == "bottom":
+            if n: json.dump({"sign": math.copysign(1.0, sh)}, open(SHIFT_FILE, "w"))
+            break
+        if os.environ.get("ROARM_NARRATE") == "1" and n == 0:
+            try: S.say("I feel the top. Shifting." if c == "top" else "I feel an edge. Shifting.")
+            except Exception: pass
+    return d, feel
+
+
+def _log_grip(letter, loc, roll, k, feel, g, st, lifted):
+    try:
+        open(FEEL_LOG, "a").write(json.dumps({"t": time.strftime("%F %T"), "cube": letter, "xy": loc["xy"], "yaw": loc.get("yaw_deg"), "spread": loc.get("spread_mm"),
+            "roll": round(roll, 3), "k": k, "feel": feel, "jaw_g": round(st["g"], 3), "width": g.get("width_mm_est"), "lifted": lifted}) + "\n")
+    except Exception: pass
+
+
 def _pick_once(letter="A", k=None):
     loc = find(letter)
     if not loc.get("ok"):
@@ -155,8 +196,8 @@ def _pick_once(letter="A", k=None):
     R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
     R.send({"T": 101, "joint": 5, "rad": round(roll, 3), "spd": 0, "acc": 10}, wait=0.8)
     S._open_to(R.g_for_width(OPEN_GRASP_MM))
-    with S._final_descent():
-        d = R.guarded_descent(x, y, tz + GRASP_TIP_UP_MM, 3.0, step=4.0, load_stop=110)
+    d, feel = _descend_feeling(x, y, tz, roll)
+    x, y = feel[-1]["tip"]
     g = S.gripper("close")
     with R.grasp_mode():
         R.move_xyz(x, y, tz + cubes.CUBE_MM + HOVER_MM, a3=3.0, verbose=False)
@@ -166,8 +207,9 @@ def _pick_once(letter="A", k=None):
     holding = bool(g.get("holding")) and st["g"] < 2.85   # >= ~20 mm open: a cube, not a pinched edge (2.99 = false positive)
     lifted = holding and not on_table
     HELD["cube"] = letter if lifted else None
+    _log_grip(letter, loc, roll, k, feel, g, st, lifted)
     return {"ok": True, "cube": letter, "lifted": lifted, "holding": holding, "still_on_table": on_table,
-            "cube_xy": [cx, cy], "tip_xy": [round(x, 1), round(y, 1)], "descent": d, "g": round(st["g"], 3),
+            "cube_xy": [cx, cy], "tip_xy": [round(x, 1), round(y, 1)], "descent": d, "feel": feel, "g": round(st["g"], 3),
             "width_mm_est": g.get("width_mm_est"), "find": loc}
 
 
@@ -339,6 +381,35 @@ def servo_pick(letter="B", iters=4, gain=0.8, tol=3.0):
             "servo": log, "descent": dsc, "g": round(st["g"], 3), "width_mm_est": g.get("width_mm_est")}
 
 
+def pull_in(letter="B", target_r=205.0):
+    """Sub-skill: drag a cube towards the base. Closed jaws go down BEHIND it (outer side), pull along the radius, lift, re-check."""
+    import kin
+    loc = find(letter)
+    if not loc.get("ok"): return loc
+    cx, cy = loc["xy"]; r0 = math.hypot(cx, cy); b = math.atan2(cy, cx); u = (math.cos(b), math.sin(b))
+    if r0 <= target_r + 10: return {"ok": True, "moved": False, "r": round(r0)}
+    r_start, r_end = r0 + 40.0, target_r + 24.0; plan = None
+    for a3 in (3.0, 2.85, 2.7, 2.55, 2.4, 2.25):
+        try:
+            with R.grasp_mode():
+                for rr in np.linspace(r_start, r_end, 12):
+                    for up in (16.0, 60.0):
+                        tx, ty = rr * u[0], rr * u[1]; R.check_pose(list(kin.ik(tx, ty, R.table_z(tx, ty) + up, a3)))
+            plan = a3; break
+        except (ValueError, R.SafetyError) as e: why = str(e)
+    if plan is None: return {"ok": False, "error": f"cannot reach behind the cube at r={r0:.0f}: {why}"}
+    P = lambda rr, up: (rr * u[0], rr * u[1], R.table_z(rr * u[0], rr * u[1]) + up)
+    R.send({"T": 101, "joint": 6, "rad": 3.1, "spd": 0, "acc": 10}, wait=.6); R.send({"T": 101, "joint": 5, "rad": GRASP_ROLL, "spd": 0, "acc": 10}, wait=.6)
+    S._rise_if_low()
+    with R.grasp_mode():
+        R.move_xyz(*P(r_start, 75.0 if plan > 2.6 else 60.0), a3=plan, verbose=False)
+        for up in (45.0, 30.0, 17.0): R.move_xyz(*P(r_start, up), a3=plan, verbose=False)
+        for rr in np.linspace(r_start, r_end, max(4, int((r_start - r_end) / 12))): R.move_xyz(*P(rr, 17.0), a3=plan, verbose=False, tries=1)
+        R.move_xyz(*P(r_end + 12, 17.0), a3=plan, verbose=False); R.move_xyz(*P(r_end + 12, 65.0), a3=plan, verbose=False)
+    after = find(letter); r1 = math.hypot(*after["xy"]) if after.get("ok") else None
+    return {"ok": True, "moved": bool(r1 and r0 - r1 > 15), "r_before": round(r0), "r_after": r1 and round(r1), "a3": plan}
+
+
 if __name__ == "__main__":
     import sys
     st = R.status(); R.seed_last_cmd(st)
@@ -349,6 +420,9 @@ if __name__ == "__main__":
         print(json.dumps(pick_cube(sys.argv[2] if len(sys.argv) > 2 else "A")))
     elif cmd == "place":
         print(json.dumps(place_cube(float(sys.argv[2]), float(sys.argv[3]))))
+    elif cmd == "pull":
+        _f = cubes.find_cubes_tagplane; cubes.find_cubes = lambda *a, **k: _f(["front"])
+        print(json.dumps(pull_in(sys.argv[2] if len(sys.argv) > 2 else "B")))
     elif cmd == "servo":
         print(json.dumps(servo_pick(sys.argv[2] if len(sys.argv) > 2 else "B")))
     elif cmd == "stack":
